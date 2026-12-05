@@ -1,0 +1,129 @@
+name: Release PQCGuard Local
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  verify-core-and-worker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run Rust cryptographic & PSBT test suite
+        run: cargo test --workspace --locked
+      - name: Build Wasm & verify zero-network extensions
+        run: |
+          cargo install wasm-pack --locked
+          wasm-pack build crates/pqcguard-wasm --target web --release --out-dir ../../packages/ui-core/pkg
+          node apps/extension/build_extensions.mjs
+      - name: Run Cloudflare Worker HMAC & Ed25519 tests
+        run: |
+          ./scripts/gen_keypair.sh
+          cd web/worker && npm test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: extensions-and-web
+          path: |
+            apps/extension/dist/pqcguard-*.zip
+            web/landing/
+
+  build-cli:
+    needs: verify-core-and-worker
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-14
+            target: aarch64-apple-darwin
+            asset: pqcguard-macos-arm64
+          - os: macos-13
+            target: x86_64-apple-darwin
+            asset: pqcguard-macos-x64
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            asset: pqcguard-linux-x64
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            asset: pqcguard-windows-x64.exe
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - name: Build release CLI binary
+        run: cargo build --release --target ${{ matrix.target }} -p pqcguard-cli
+      - name: Package binary
+        shell: bash
+        run: |
+          mkdir -p dist-cli
+          if [[ "${{ matrix.os }}" == "windows-latest" ]]; then
+            cp target/${{ matrix.target }}/release/pqcguard.exe dist-cli/${{ matrix.asset }}
+          else
+            cp target/${{ matrix.target }}/release/pqcguard dist-cli/${{ matrix.asset }}
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cli-${{ matrix.target }}
+          path: dist-cli/*
+
+  build-macos-desktop:
+    needs: verify-core-and-worker
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,wasm32-unknown-unknown
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Tauri CLI and build Wasm frontend
+        run: |
+          cargo install wasm-pack --locked
+          wasm-pack build crates/pqcguard-wasm --target web --release --out-dir ../../packages/ui-core/pkg
+          node apps/extension/build_extensions.mjs
+          cd apps/desktop && npm ci
+      - name: Build & Notarize macOS Tauri v2 Bundle (Apple Team TJ5667NFTF)
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: TJ5667NFTF
+        run: |
+          cd apps/desktop && npx tauri build --target aarch64-apple-darwin
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-desktop-dmg
+          path: apps/desktop/src-tauri/target/aarch64-apple-darwin/release/bundle/dmg/*.dmg
+
+  publish-checksums:
+    needs: [build-cli, build-macos-desktop]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-artifacts
+          merge-multiple: true
+      - name: Generate SHA256SUMS.txt
+        run: |
+          cd release-artifacts
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-sha256sums
+          path: release-artifacts/SHA256SUMS.txt

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PQCGuard Local by LichenAgent — Offline Post-Quantum Audit</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="28" height="28" fill="none" aria-hidden="true">
+        <path d="M18 14L48 8L54 22L24 28L18 14Z" fill="#8BBBA5"/>
+        <path d="M13 28L46 21.5L52 35.5L19 42L13 28Z" fill="#1F6B4F"/>
+        <path d="M8 42L44 35L50 49L14 56L8 42Z" fill="#161917"/>
+      </svg>
+      <div>
+        <div class="brand-title">PQCGuard Local <span style="font-weight:400;color:var(--muted);">by LichenAgent</span></div>
+        <div class="brand-sub" id="runtimeBadge">INITIALIZING RUST ENGINE...</div>
+      </div>
+    </div>
+    <div class="status-pills">
+      <span class="pill pill-brand">ZERO NETWORK · AIR-GAP READY</span>
+      <span class="pill" id="licenseBadge">TIER: FREE</span>
+      <button type="button" class="btn btn-secondary btn-small" id="themeToggleBtn">Dark Mode</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="secret-banner" id="secretBanner" role="alert">
+      <h3 id="secretBannerTitle">SECRET GUARD TRIGGERED — INPUT BLOCKED AND ZEROIZED</h3>
+      <p id="secretBannerDetail"></p>
+      <p id="secretBannerBoundary" style="color:var(--muted);"></p>
+    </div>
+
+    <nav class="tabs" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="crypto">1. Crypto Asset Audit</button>
+      <button type="button" class="tab-btn" data-tab="psbt">2. Watch-Only &amp; Offline PSBT</button>
+      <button type="button" class="tab-btn" data-tab="cbom">3. Dev CBOM &amp; Certificates</button>
+      <button type="button" class="tab-btn" data-tab="verify">4. Verify &amp; License</button>
+    </nav>
+
+    <!-- TAB 1: CRYPTO ASSET AUDIT -->
+    <section class="panel active" id="panel-crypto">
+      <div class="card">
+        <h2>Static BTC / EVM Address &amp; Script Exposure Check</h2>
+        <p class="card-desc">Inspect Bitcoin addresses (P2PKH, P2SH, P2WPKH, P2WSH, P2TR, BIP-360 P2MR draft), raw P2PK/Bare Multisig scriptPubKey hex, or EVM addresses completely offline. Free tier checks 1 address; Lifetime Pro ($9.9) enables unlimited batch checks.</p>
+        <label for="addrInput">Public Address(es) or Raw ScriptPubKey Hex (one per line)</label>
+        <textarea id="addrInput" rows="4" placeholder="bc1p5cyxnuxmeuwuvkwfem96lqzszd02n6xdcjrs20cac6yqjjwudpxqkedrcr&#10;bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4&#10;0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045"></textarea>
+        <div class="row">
+          <button type="button" class="btn" id="runAddrBtn">Run Offline Audit</button>
+          <button type="button" class="btn btn-secondary btn-small" id="sampleTaprootBtn">Sample: Taproot (Critical)</button>
+          <button type="button" class="btn btn-secondary btn-small" id="sampleSegwitBtn">Sample: Unspent P2WPKH</button>
+          <button type="button" class="btn btn-secondary btn-small" id="sampleSecretBtn">Test SecretGuard (12-word seed)</button>
+        </div>
+        <div id="addrResults"></div>
+      </div>
+
+      <div class="card">
+        <h2>Offline Wallet History CSV Reuse Audit</h2>
+        <p class="card-desc">Load a local wallet transaction CSV (Sparrow, Electrum, Bitcoin Core, Trezor Suite, Etherscan). Detects reused BTC addresses and spent EVM EOAs (nonce >= 1) without touching any network. Ledger Live accounting CSV limitations are flagged transparently.</p>
+        <div class="row">
+          <input type="file" id="csvFileInput" accept=".csv,.txt">
+          <button type="button" class="btn btn-secondary btn-small" id="loadSampleCsvBtn">Load Sample Sparrow CSV</button>
+        </div>
+        <div id="csvResults"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: WATCH-ONLY XPUB + OFFLINE BIP-174 PSBT -->
+    <section class="panel" id="panel-psbt">
+      <div class="card">
+        <h2>Watch-Only xpub / Output Descriptor Derivation</h2>
+        <p class="card-desc">Derive receive (0/*) and change (1/*) addresses purely in local Rust memory from xpub, ypub, zpub, tpub, or Output Descriptors (`wpkh(...)`, `tr(...)`). Extended private keys (`xprv`) are blocked immediately.</p>
+        <label for="xpubInput">Watch-Only xpub / ypub / zpub or Output Descriptor</label>
+        <input type="text" id="xpubInput" placeholder="zpub6rFR7y4Q2AijBEqTUquhVz398htDFrtymD9xYYfG1m4wAcvPhXNfE3EfH1r1ADqtfSdVCToUG868RvUUkgDKf31mGDtKsAYz2oz2AGutZYs">
+        <div class="grid-2" style="margin-top:12px;">
+          <div>
+            <label for="recvCountInput">Receive Addresses (0/*)</label>
+            <input type="number" id="recvCountInput" value="5" min="1" max="1000">
+          </div>
+          <div>
+            <label for="chgCountInput">Change Addresses (1/*)</label>
+            <input type="number" id="chgCountInput" value="2" min="0" max="1000">
+          </div>
+        </div>
+        <div class="row">
+          <button type="button" class="btn" id="deriveBtn">Derive Offline</button>
+          <button type="button" class="btn btn-secondary btn-small" id="sampleZpubBtn">Sample BIP-84 zpub</button>
+        </div>
+        <div id="deriveResults"></div>
+      </div>
+
+      <div class="card">
+        <h2>Hardware-Wallet-Safe Offline BIP-174 PSBT Migration Planner (Pro)</h2>
+        <p class="card-desc">Construct an unsigned BIP-174 PSBT sweeping quantum-exposed UTXOs (P2PK, P2TR, reused addresses) to a fresh, never-spent P2WPKH or P2WSH destination. Requires full `prev_tx_hex` (`PSBT_IN_NON_WITNESS_UTXO`) by default so Coldcard, Ledger, Trezor, and Sparrow accept signing safely. PQCGuard never signs or broadcasts.</p>
+        <label for="utxoJsonInput">UTXO JSON Array (Sparrow / Electrum / Bitcoin Core format)</label>
+        <textarea id="utxoJsonInput" rows="6" placeholder='[{"txid":"...","vout":0,"amount_sats":100000,"address":"bc1p...","prev_tx_hex":"..."}]'></textarea>
+        <div class="grid-2" style="margin-top:12px;">
+          <div>
+            <label for="psbtDestInput">Fresh Destination Address (P2WPKH or P2WSH only)</label>
+            <input type="text" id="psbtDestInput" placeholder="bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu">
+          </div>
+          <div>
+            <label for="psbtFeeInput">Manual Fee Rate (sat/vB)</label>
+            <input type="number" id="psbtFeeInput" value="10" min="1" max="10000">
+          </div>
+        </div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="psbtExposedOnly" checked>
+          <span>Sweep only quantum-exposed UTXOs (P2PK / P2TR / reused)</span>
+        </label>
+        <label class="checkbox-row">
+          <input type="checkbox" id="psbtAllowWitnessOnly">
+          <span>Allow witness_utxo without prev_tx_hex for SegWit inputs (not recommended for Coldcard/Ledger)</span>
+        </label>
+        <div class="row">
+          <button type="button" class="btn" id="buildPsbtBtn">Build Unsigned .psbt</button>
+          <button type="button" class="btn btn-secondary btn-small" id="samplePsbtBtn">Load Valid Synthetic Taproot Fixture</button>
+        </div>
+        <div id="psbtResults"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: DEV CBOM & CERTIFICATES -->
+    <section class="panel" id="panel-cbom">
+      <div class="card">
+        <h2>Local Certificate, OpenSSH &amp; Config CBOM Audit (NSA 2026-12-02 Policy)</h2>
+        <p class="card-desc">Flags Priority-1 256-bit ECC (P-256, Ed25519, X25519, secp256k1) separately from CNSA 1.0 interim transition buffers (RSA-3072/4096, P-384/P-521), checks OpenSSL &lt; 3.5 and Go &lt; 1.24, and exports CycloneDX 1.7 JSON, SARIF 2.1.0, and printable HTML/PDF reports.</p>
+
+        <div class="dropzone" id="cbomDropzone">
+          <strong>Select or drop local files (.pem, .crt, .der, .pub, authorized_keys, nginx.conf, go.mod, Dockerfile)</strong>
+          <div class="sub">Files are read strictly in local memory. Private key blocks trigger SecretGuard immediately.</div>
+          <input type="file" id="cbomFileInput" multiple style="margin-top:10px;">
+        </div>
+
+        <div class="desktop-block" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);">
+          <label for="desktopDirInput">Desktop Native Recursive Directory Scan (e.g. /etc/ssl, ~/.ssh, or repo path)</label>
+          <div class="row" style="margin-top:4px;">
+            <input type="text" id="desktopDirInput" placeholder="/path/to/repo-or-certs" style="flex:1;">
+            <button type="button" class="btn" id="desktopScanDirBtn">Scan Local Directory</button>
+          </div>
+        </div>
+
+        <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border);">
+          <label for="tlsTextInput">Offline TLS Handshake Analyzer (Paste `openssl s_client` Output)</label>
+          <div class="row" style="margin-top:0;margin-bottom:8px;">
+            <code class="mono" id="opensslCmdText" style="background:var(--subtle);padding:6px 8px;border:1px solid var(--border);">openssl s_client -connect example.com:443 -groups X25519MLKEM768 -showcerts &lt;/dev/null</code>
+            <button type="button" class="btn btn-secondary btn-small" id="copyOpensslBtn">Copy Command</button>
+          </div>
+          <textarea id="tlsTextInput" rows="4" placeholder="Paste openssl s_client output here to verify X25519MLKEM768 hybrid KEX without giving the browser extension network access..."></textarea>
+          <div class="row">
+            <button type="button" class="btn" id="parseTlsBtn">Parse TLS Transcript Offline</button>
+            <button type="button" class="btn btn-secondary btn-small" id="sampleTlsPqcBtn">Sample: X25519MLKEM768</button>
+            <button type="button" class="btn btn-secondary btn-small" id="sampleTlsLegacyBtn">Sample: Classical X25519</button>
+          </div>
+        </div>
+
+        <div class="desktop-block" style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border);">
+          <label class="checkbox-row">
+            <input type="checkbox" id="enableOnlineProbe">
+            <span><strong>Desktop Opt-In Network Mode:</strong> Explicitly enable live `openssl s_client` TLS probe (OFF by default)</span>
+          </label>
+          <div class="row">
+            <input type="text" id="onlineProbeTarget" placeholder="cloudflare.com:443" style="flex:1;" disabled>
+            <button type="button" class="btn btn-secondary" id="runOnlineProbeBtn" disabled>Run Explicit Online Probe</button>
+          </div>
+        </div>
+
+        <div id="cbomExportBar" class="row" style="display:none;margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
+          <button type="button" class="btn" id="exportCdxBtn">Download CycloneDX 1.7 JSON</button>
+          <button type="button" class="btn btn-secondary" id="exportSarifBtn">Download SARIF 2.1.0</button>
+          <button type="button" class="btn btn-secondary" id="exportHtmlBtn">Download Printable HTML/PDF Report</button>
+          <button type="button" class="btn btn-secondary btn-small" id="clearCbomBtn">Clear Findings</button>
+        </div>
+
+        <div id="cbomResults"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: VERIFY & LICENSE -->
+    <section class="panel" id="panel-verify">
+      <div class="card">
+        <h2>30-Second Verifiable Zero-Network Proof</h2>
+        <p class="card-desc">Do not trust marketing claims. Inspect our Manifest V3 permissions and synchronous Wasm loader directly:</p>
+        <pre class="codebox">{
+  "manifest_version": 3,
+  "permissions": ["storage"],
+  "host_permissions": [],
+  "content_security_policy": {
+    "extension_pages": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline';"
+  }
+}</pre>
+        <div class="notice notice-ok">
+          <strong>Zero-Fetch Wasm Loader:</strong> The compiled Rust WebAssembly module is bundled locally and initialized via synchronous <code>initSync(bytes)</code> with zero <code>fetch()</code>, <code>XMLHttpRequest</code>, or <code>WebSocket</code> calls. Turn on Airplane Mode to test every feature offline.
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Offline Ed25519 License Activation</h2>
+        <p class="card-desc">One-time purchase ($9.9 Pro / $29.9 Studio 5-seat) activates unlimited batch audits, full CSV history, watch-only derivation, BIP-174 PSBT planning, and watermarked printable reports across Browser Extension, Offline Web App, Desktop, and CLI — verified 100% offline via embedded Ed25519 public key.</p>
+        <label for="licenseInput">Offline License Key (`PQCG1.&lt;payload&gt;.&lt;signature&gt;`)</label>
+        <textarea id="licenseInput" rows="3" placeholder="PQCG1...."></textarea>
+        <div id="studioOrgRow" style="margin-top:10px;">
+          <label for="studioOrgInput">Studio Custom Report Header / Organization Name (Studio tier only)</label>
+          <input type="text" id="studioOrgInput" placeholder="Optional auditor firm name">
+        </div>
+        <div class="row">
+          <button type="button" class="btn" id="activateLicenseBtn">Verify &amp; Activate Offline</button>
+          <button type="button" class="btn btn-secondary btn-small" id="clearLicenseBtn">Revert to Free Tier</button>
+        </div>
+        <div id="licenseStatusBox" style="margin-top:12px;"></div>
+      </div>
+    </section>
+
+    <footer>
+      <div>Static cryptographic inspection and unsigned PSBT drafting only. Never accesses private keys, never signs, never broadcasts.</div>
+      <div class="mono">PQCGuard Local v1.2 · LichenAgent</div>
+    </footer>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

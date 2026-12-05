@@ -1,0 +1,27 @@
+[package]
+name = "pqcguard-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "Pure-Rust offline post-quantum cryptographic audit core (BTC/EVM, X.509/OpenSSH/CBOM, SecretGuard, Ed25519 licensing)."
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+zeroize.workspace = true
+sha2.workspace = true
+ripemd.workspace = true
+tiny-keccak.workspace = true
+bs58.workspace = true
+bech32.workspace = true
+hex.workspace = true
+base64.workspace = true
+ed25519-dalek.workspace = true
+x509-parser.workspace = true
+pem.workspace = true
+csv.workspace = true
+bip39 = { version = "2", default-features = false }

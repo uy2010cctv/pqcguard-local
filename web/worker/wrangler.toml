@@ -1,0 +1,16 @@
+name = "pqcguard-license-worker"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+APP_NAME = "PQCGuard Local by LichenAgent"
+PRO_PRODUCT_IDS = "prod_pqcguard_pro,pri_pqcguard_pro,price_pqcguard_pro"
+STUDIO_PRODUCT_IDS = "prod_pqcguard_studio,pri_pqcguard_studio,price_pqcguard_studio"
+FROM_EMAIL = "licenses@lichenagent.com"
+
+# Configure via `wrangler secret put <NAME>`:
+# - ED25519_PRIVATE_KEY_HEX   (32-byte hex seed from .secrets/ed25519_private.hex)
+# - CREEM_WEBHOOK_SECRET
+# - PADDLE_WEBHOOK_SECRET
+# - STRIPE_WEBHOOK_SECRET
+# - RESEND_API_KEY            (optional, for buyer license delivery email)

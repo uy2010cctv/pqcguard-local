@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PQCGuard Local by LichenAgent — Offline Post-Quantum Cryptographic Audit</title>
+  <meta name="description" content="Pure-local, zero-network post-quantum cryptographic audit for X.509 certificates, OpenSSH keys, CycloneDX 1.7 CBOMs, and Bitcoin/EVM self-custody exposure. Powered by Rust and WebAssembly.">
+  <link rel="canonical" href="https://lichenagent.com/pqcguard/">
+  <link rel="stylesheet" href="landing.css">
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="brand-link" href="../">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="26" height="26" fill="none" aria-hidden="true">
+          <path d="M18 14L48 8L54 22L24 28L18 14Z" fill="#8BBBA5"/>
+          <path d="M13 28L46 21.5L52 35.5L19 42L13 28Z" fill="#1F6B4F"/>
+          <path d="M8 42L44 35L50 49L14 56L8 42Z" fill="#161917"/>
+        </svg>
+        <span>LichenAgent / PQCGuard Local</span>
+      </a>
+      <div class="nav-links">
+        <a href="#proof"><span class="en">Verify</span><span class="cn">零联网自证</span></a>
+        <a href="#matrix"><span class="en">Risk Table</span><span class="cn">风险分级表</span></a>
+        <a href="#workbenches"><span class="en">Workbenches</span><span class="cn">双工作台</span></a>
+        <a href="#pricing"><span class="en">Pricing</span><span class="cn">买断定价</span></a>
+        <a href="#faq">FAQ</a>
+        <button type="button" class="lang-btn" id="langToggle">EN / 中文</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <!-- SECTION 1: HERO -->
+    <section class="hero">
+      <div class="eyebrow">100% OFFLINE · ZERO NETWORK PERMISSIONS · OPEN-SOURCE RUST CORE</div>
+      <h1>
+        <span class="en">Know Your Post-Quantum Risk. Without Uploading a Single Byte.</span>
+        <span class="cn">30 秒查清后量子密码暴露面，零字节离开本机。</span>
+      </h1>
+      <p class="lead">
+        <span class="en">Local cryptographic audit for X.509 certificates, OpenSSH keys, CycloneDX 1.7 CBOMs, and Bitcoin/EVM self-custody exposure. Compiled from one pure-Rust core into a single-file CLI, macOS Desktop App, zero-permission browser extensions, and an offline WebAssembly tool. No account. No cloud. No subscription.</span>
+        <span class="cn">基于同一套纯 Rust 内核编译的纯本地后量子体检工具：覆盖 X.509 证书、OpenSSH 密钥、CycloneDX 1.7 CBOM 目录扫描，以及 BTC/EVM 公钥暴露审计与硬件钱包安全 BIP-174 未签名 PSBT 草稿。支持单文件 CLI、macOS 桌面端、零网络权限扩展与离线 WebAssembly 版。无账号、无云端、无订阅。</span>
+      </p>
+      <div class="cta-row">
+        <a class="btn" href="./app/index.html">
+          <span class="en">Launch Offline WebAssembly Tool</span>
+          <span class="cn">立即打开离线 WebAssembly 体检台</span>
+        </a>
+        <a class="btn btn-outline" href="#pricing">
+          <span class="en">Get Lifetime Pro — $9.9</span>
+          <span class="cn">$9.9 一次性买断全端</span>
+        </a>
+      </div>
+      <div class="trust-bar">
+        <span>Only "storage" permission</span>
+        <span>connect-src 'none' (zero fetch)</span>
+        <span>NSA 2026-12-02 + NIST FIPS 203/204/205</span>
+        <span>Never touches private keys</span>
+      </div>
+    </section>
+
+    <!-- SECTION 2: 30-SECOND PROOF -->
+    <section id="proof">
+      <h2>
+        <span class="en">Do Not Trust Marketing Copy. Verify Us in 30 Seconds.</span>
+        <span class="cn">别信口号，30 秒亲自验明零联网清白。</span>
+      </h2>
+      <p style="color:var(--muted);max-width:740px;">
+        <span class="en">Most online "quantum checkers" ask you to paste addresses or upload keys to a remote API, linking your IP and address cluster. PQCGuard Local locks all cryptographic parsing inside your own machine.</span>
+        <span class="cn">多数在线检测站要求把地址簇、xpub 或证书上传至远程接口，直接暴露 IP 与资产关联。PQCGuard Local 将全部密码学解析锁死在本机内存，断开网络也能完整运行。</span>
+      </p>
+      <div class="grid-3">
+        <div class="card">
+          <h3><span class="en">1. Strict Manifest V3 Red Line</span><span class="cn">1. 极简 Manifest V3 权限红线</span></h3>
+          <pre>{
+  "manifest_version": 3,
+  "permissions": ["storage"],
+  "host_permissions": [],
+  "content_security_policy": {
+    "extension_pages":
+      "default-src 'self';
+       script-src 'self' 'wasm-unsafe-eval';
+       connect-src 'none';"
+  }
+}</pre>
+          <p style="font-size:13px;color:var(--muted);margin:0;">
+            <span class="en">Zero host permissions, zero clipboardRead, zero webRequest. Even the Wasm binary is loaded via synchronous in-memory <code>initSync(bytes)</code> with zero <code>fetch()</code> calls.</span>
+            <span class="cn">零网站读取权限、零剪贴板权限、零网络请求；连 Wasm 模块本身也通过内存 <code>initSync(bytes)</code> 同步加载，全包零 <code>fetch()</code>。</span>
+          </p>
+        </div>
+        <div class="card">
+          <h3><span class="en">2. Offline TLS Without Network Scope</span><span class="cn">2. 不靠扩展联网也能测 TLS 混合套件</span></h3>
+          <pre>openssl s_client \
+  -connect example.com:443 \
+  -groups X25519MLKEM768 \
+  -showcerts &lt;/dev/null</pre>
+          <p style="font-size:13px;color:var(--muted);margin:0;">
+            <span class="en">Browser MV3 extensions cannot inspect live TLS handshakes without invasive permissions. Paste local OpenSSL output into the extension to audit <code>X25519MLKEM768</code> offline, or run the explicit opt-in <code>pqcguard tls-probe</code> CLI command.</span>
+            <span class="cn">扩展不索要网络权限，直接一键复制 OpenSSL 诊断命令在本地终端执行后回贴解析；CLI 与桌面端提供默认关闭的显式 <code>tls-probe</code> 命令。</span>
+          </p>
+        </div>
+        <div class="card">
+          <h3><span class="en">3. Honest Engineering Boundaries</span><span class="cn">3. 主动交代工程边界与局限</span></h3>
+          <p style="font-size:13.5px;color:var(--muted);margin-top:8px;">
+            <span class="en">We state clearly what an offline tool cannot do: pasting a single Bitcoin or EVM address alone cannot prove zero prior spends (import a local CSV/UTXO export for history verification); browser clipboard history and JavaScript V8 strings cannot be physically wiped (use our air-gapped CLI for strict memory hygiene); and Bitcoin mainnet currently lacks a native post-quantum signature soft fork (track BIP-360).</span>
+            <span class="cn">我们明确告知离线工具的真实边界：单贴一个公开地址无法得知链上历史花费（需导入本地交易 CSV 核对）；浏览器剪贴板历史与 JS 堆字符串无法物理擦除（最高隔离请用单文件 CLI）；比特币主网尚未激活原生抗量子软分叉（当下重点是消除长暴露，同时跟踪 BIP-360 进展）。</span>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: HONEST RISK MATRIX -->
+    <section id="matrix">
+      <h2>
+        <span class="en">Aligned With the 2026-12-02 NSA/CISA Advisory and Real Protocol Math</span>
+        <span class="cn">对齐 2026-12-02 NSA/CISA 公告与真实链上密码学边界</span>
+      </h2>
+      <p style="color:var(--muted);max-width:760px;">
+        <span class="en">Instead of marking every classical key red indiscriminately, PQCGuard distinguishes priority-1 256-bit elliptic curves from CNSA 1.0 interim buffers, separates 160-bit P2SH from 256-bit P2WSH, and clarifies why EIP-7702 does not provide quantum resistance.</span>
+        <span class="cn">不搞一刀切恐吓打分：严格区分 2026-12-02 公告优先告警的 256-bit 椭圆曲线与 CNSA 1.0 过渡缓冲（RSA-3072+/P-384），区分 160 位 P2SH 与 256 位 P2WSH，并明确指出 EIP-7702 仍保留 EOA secp256k1 权限。</span>
+      </p>
+      <table class="matrix-table">
+        <thead>
+          <tr>
+            <th><span class="en">Asset / Primitive</span><span class="cn">资产 / 算法类型</span></th>
+            <th><span class="en">Classification</span><span class="cn">风险分级</span></th>
+            <th><span class="en">Cryptographic Basis &amp; Recommended Action</span><span class="cn">判定依据与工程建议</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="mono">P-256 / Ed25519 / X25519 / secp256k1 Certs &amp; SSH</td>
+            <td><span class="tag tag-crit">CRITICAL · PRIORITY 1</span></td>
+            <td><span class="en">256-bit non-CNSA curves prioritized in the 2026-12-02 NSA/CISA advisory. Move TLS KEX to X25519MLKEM768 (OpenSSL &gt;= 3.5 / Go &gt;= 1.24) and rotate toward interim P-384/RSA-3072+ then FIPS 204 ML-DSA.</span><span class="cn">2026-12-02 公告优先告警的非 CNSA 256-bit 曲线。TLS 尽快切 X25519MLKEM768（OpenSSL &gt;= 3.5 / Go &gt;= 1.24），证书先过 P-384/RSA-3072+ 过渡并规划 ML-DSA。</span></td>
+          </tr>
+          <tr>
+            <td class="mono">RSA-3072 / RSA-4096 / P-384 / P-521</td>
+            <td><span class="tag tag-warn">TRANSITION BUFFER</span></td>
+            <td><span class="en">Retained as CNSA 1.0 interim buffer (still Shor-vulnerable long term). Keep tracked in CycloneDX 1.7 CBOM while eliminating 256-bit ECC and RSA &lt; 2048 first.</span><span class="cn">符合 CNSA 1.0 过渡缓冲门槛（长期仍受 Shor 威胁）。先清 256-bit ECC 与弱 RSA，同时将此类资产纳入 CycloneDX 1.7 迁移清单。</span></td>
+          </tr>
+          <tr>
+            <td class="mono">BTC P2PK / Bare Multisig / Taproot (bc1p...)</td>
+            <td><span class="tag tag-crit">CRITICAL · EXPOSED TODAY</span></td>
+            <td><span class="en">Public key is committed directly on-chain even before spending. Sweep long-term cold storage UTXOs to fresh, never-spent P2WPKH or 256-bit P2WSH; monitor BIP-360 (P2MR bc1z...).</span><span class="cn">未花费即在链上直接暴露公钥（长暴露高危）。建议离线构建安全 PSBT 迁至全新未花费 P2WPKH/P2WSH，并关注 BIP-360 草案。</span></td>
+          </tr>
+          <tr>
+            <td class="mono">BTC Reused P2WPKH / EVM Spent EOA (nonce &gt;= 1)</td>
+            <td><span class="tag tag-crit">CRITICAL · SPEND EXPOSED</span></td>
+            <td><span class="en">First outbound signature reveals the secp256k1 pubkey on-chain. Rotate remaining balances to fresh unspent addresses; track Ethereum Hegota + EIP-8141 (EIP-7702 retains EOA secp256k1 authority).</span><span class="cn">任意一笔对外签名均已在链上暴露 secp256k1 公钥。余币应迁至全新只收不发地址；以太坊抗量子应跟踪 Hegota + EIP-8141。</span></td>
+          </tr>
+          <tr>
+            <td class="mono">Fresh Unspent P2WPKH / 256-bit P2WSH / FIPS 203-205</td>
+            <td><span class="tag tag-ok">PROTECTED / PQC-READY</span></td>
+            <td><span class="en">Unspent P2WPKH/P2WSH mitigates long-exposure attacks (short mempool window remains on spend). NIST ML-KEM, ML-DSA, SLH-DSA, and X25519MLKEM768 pass PQC-ready checks.</span><span class="cn">未花费 P2WPKH/P2WSH 为当前比特币主网抗长暴露最优实践（仅存广播确认短窗口）；NIST FIPS 203/204/205 与混合套件标绿放行。</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- SECTION 4: TWO WORKBENCHES -->
+    <section id="workbenches">
+      <h2>
+        <span class="en">One Pure-Rust Core. Two Dedicated Workbenches.</span>
+        <span class="cn">一套纯 Rust 核心，双工作台协同交付</span>
+      </h2>
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-pane="pane-cbom">
+          <span class="en">Dev CBOM &amp; Infrastructure Audit</span>
+          <span class="cn">开发者证书与 CBOM 盘点</span>
+        </button>
+        <button type="button" class="tab-btn" data-pane="pane-crypto">
+          <span class="en">Self-Custody Crypto &amp; Offline PSBT</span>
+          <span class="cn">自托管加密资产与离线 PSBT</span>
+        </button>
+      </div>
+      <div class="tab-pane active" id="pane-cbom">
+        <div class="grid-2">
+          <div class="card">
+            <h3><span class="en">CycloneDX 1.7 + SARIF 2.1.0 + Printable Reports</span><span class="cn">CycloneDX 1.7 + SARIF 2.1.0 + 可交付报告</span></h3>
+            <p style="color:var(--muted);">
+              <span class="en">Recursively scan repositories, <code>/etc/ssl</code>, <code>~/.ssh</code>, Nginx/Caddy/HAProxy/OpenSSL configs, <code>go.mod</code>, and <code>Dockerfile</code> without touching private key files. Drop CI exit codes directly into pre-commit hooks with <code>--exit-code-on-high-risk</code>.</span>
+              <span class="cn">离线递归扫描代码库、<code>/etc/ssl</code>、<code>~/.ssh</code>、Nginx/OpenSSL 配置与 <code>go.mod</code>/<code>Dockerfile</code>，自动绕过私钥文件不读取；支持 <code>--exit-code-on-high-risk</code> 接入本地 Git Hook 或私有 CI。</span>
+            </p>
+          </div>
+          <div class="card">
+            <h3><span class="en">Single-File CLI Example</span><span class="cn">单文件离线 CLI 示例</span></h3>
+            <pre>pqcguard scan-cbom ./infra \
+  --cyclonedx cbom-1.7.cdx.json \
+  --sarif pqc-findings.sarif.json \
+  --html audit-report.html \
+  --exit-code-on-high-risk</pre>
+          </div>
+        </div>
+      </div>
+      <div class="tab-pane" id="pane-crypto">
+        <div class="grid-2">
+          <div class="card">
+            <h3><span class="en">Hardware-Wallet-Safe BIP-174 PSBT Planning</span><span class="cn">硬件钱包安全 BIP-174 未签名 PSBT</span></h3>
+            <p style="color:var(--muted);">
+              <span class="en">Unlike broken tools that omit previous transactions, PQCGuard enforces full <code>PSBT_IN_NON_WITNESS_UTXO</code> verification by default so Coldcard, Ledger, Trezor, and Sparrow accept signing cleanly. Destination checks reject Taproot and reused addresses.</span>
+              <span class="cn">默认强制校验上一笔完整原始交易（<code>non_witness_utxo</code>）避免冷钱包拒签；目标地址强校验仅放行全新 P2WPKH/P2WSH，自动剔除粉尘输出。永不触碰私钥、不签名、不广播。</span>
+            </p>
+          </div>
+          <div class="card">
+            <h3><span class="en">Watch-Only Derivation &amp; CSV History</span><span class="cn">只读 xpub 派生与本地账单审计</span></h3>
+            <pre>pqcguard derive-xpub "wpkh([fp/84'/0'/0']zpub...)" --receive 50
+pqcguard audit-csv ./sparrow-history.csv --html reuse.html
+pqcguard build-psbt ./utxos.json --dest bc1q... --fee-rate 10 --out sweep.psbt</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: SECRETGUARD -->
+    <section id="secretguard">
+      <h2>
+        <span class="en">Pre-Flight SecretGuard: Built to Refuse Private Keys</span>
+        <span class="cn">前置 SecretGuard 熔断器：拒绝一切私钥与助记词</span>
+      </h2>
+      <div class="card" style="margin-top:16px;border-left:4px solid var(--crit);">
+        <p style="margin-top:0;">
+          <span class="en">Before any parser runs, Rust-level <code>SecretGuard</code> checks every text field and file for BIP-39 12–24 word seeds, Electrum mnemonics, SLIP-39 20/33-word Shamir shares, Bitcoin WIF keys, BIP-38 encrypted keys, <code>xprv/yprv/zprv</code> extended private keys, PEM/OpenSSH private keys, EVM Keystore JSON, and bare 64-hex private keys.</span>
+          <span class="cn">在进入任何解析器之前，Rust 层 <code>SecretGuard</code> 立即拦截 BIP-39 助记词、Electrum 词组、SLIP-39 20/33 词分片、WIF、BIP-38、<code>xprv</code>、PEM/OpenSSH 私钥、EVM Keystore JSON 与裸 64 位 Hex 私钥，清空输入并以 <code>zeroize</code> 擦除 Rust 内存缓冲。</span>
+        </p>
+        <p style="margin-bottom:0;font-size:13px;color:var(--muted);">
+          <span class="en"><strong>Honest Limitation:</strong> In browser/extension environments, OS clipboard history and JS V8 string heaps cannot be physically zeroized. Use the standalone air-gapped CLI binary when handling sensitive infrastructure inventories.</span>
+          <span class="cn"><strong>坦诚边界：</strong>浏览器扩展环境下，操作系统剪贴板历史与 JS V8 字符串堆无法物理清零；高敏资产与内网合规盘点请优先使用独立断网 CLI 二进制。</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- SECTION 6: PRICING -->
+    <section id="pricing">
+      <h2>
+        <span class="en">One-Time Pricing. No Subscription Trap.</span>
+        <span class="cn">一次买断，拒绝按月订阅焦虑税。</span>
+      </h2>
+      <p style="color:var(--muted);max-width:740px;">
+        <span class="en">Pay once, receive an Ed25519 offline license key (`PQCG1...`), and activate Pro features across Browser Extensions, Offline Web App, macOS Desktop, and CLI forever — even inside an air-gapped environment.</span>
+        <span class="cn">一次性付费即可获得 Ed25519 离线签名激活码（<code>PQCG1...</code>），在彻底断网环境下永久解锁扩展、离线网页版、桌面端与单文件 CLI。</span>
+      </p>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Community Free</h3>
+          <div class="price">$0</div>
+          <div class="price-sub"><span class="en">Forever free · Open-source Rust core</span><span class="cn">永久免费 · 核心开源可审计</span></div>
+          <ul class="clean">
+            <li><span class="en">Single BTC/EVM static address check</span><span class="cn">单条 BTC/EVM 静态地址与脚本体检</span></li>
+            <li><span class="en">Single X.509 / OpenSSH / TLS transcript audit</span><span class="cn">单份证书 / SSH 公钥 / OpenSSL 文本解析</span></li>
+            <li><span class="en">Pre-flight SecretGuard &amp; CycloneDX preview</span><span class="cn">全量 SecretGuard 拦截与 CycloneDX 预览</span></li>
+          </ul>
+          <a class="btn btn-outline" href="./app/index.html"><span class="en">Open Free Tool</span><span class="cn">免费体验</span></a>
+        </div>
+
+        <div class="card card-featured">
+          <div class="tag tag-ok" style="margin-bottom:8px;">MOST POPULAR</div>
+          <h3>Lifetime Pro</h3>
+          <div class="price">$9.9</div>
+          <div class="price-sub"><span class="en">One-time · 1 user · All platforms</span><span class="cn">一次性买断 · 全平台通用</span></div>
+          <ul class="clean">
+            <li><span class="en">Unlimited batch address &amp; full CSV history reuse audits</span><span class="cn">无限批量地址与完整钱包 CSV 历史复用审计</span></li>
+            <li><span class="en">Watch-only xpub/Descriptor derivation (up to 10,000/chain)</span><span class="cn">只读 xpub/Descriptor 大规模派生体检</span></li>
+            <li><span class="en">Hardware-wallet-safe unsigned BIP-174 PSBT planner</span><span class="cn">硬件钱包安全 BIP-174 未签名 PSBT 迁移规划</span></li>
+            <li><span class="en">Full directory CBOM -> CycloneDX 1.7, SARIF 2.1.0 &amp; HTML/PDF</span><span class="cn">全目录 CBOM 扫描与 CycloneDX 1.7 / SARIF / PDF 报告</span></li>
+          </ul>
+          <a class="btn" href="mailto:kris@lichenagent.com?subject=PQCGuard%20Local%20Pro%20License"><span class="en">Get Lifetime Pro ($9.9)</span><span class="cn">购买 Pro 买断版 ($9.9)</span></a>
+        </div>
+
+        <div class="card">
+          <h3>Studio / Audit Team</h3>
+          <div class="price">$29.9</div>
+          <div class="price-sub"><span class="en">One-time · Up to 5 offline seats</span><span class="cn">一次性买断 · 最多 5 台离线设备</span></div>
+          <ul class="clean">
+            <li><span class="en">Everything in Lifetime Pro (5 offline devices)</span><span class="cn">包含 Pro 全部能力（5 台设备离线授权）</span></li>
+            <li><span class="en">Custom firm/auditor header on exported HTML/PDF reports</span><span class="cn">导出报告自定义审计机构抬头与落款</span></li>
+            <li><span class="en">CI exit-code templates (`--exit-code-on-high-risk`)</span><span class="cn">CI 门禁脚本与 SARIF 自动化集成模板</span></li>
+          </ul>
+          <a class="btn btn-outline" href="mailto:kris@lichenagent.com?subject=PQCGuard%20Local%20Studio%20License"><span class="en">Get Studio 5-Seat ($29.9)</span><span class="cn">购买 Studio 团队版 ($29.9)</span></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 7: FAQ -->
+    <section id="faq">
+      <h2><span class="en">Frequently Asked Engineering Questions</span><span class="cn">硬核常见问题解答</span></h2>
+      <div style="margin-top:18px;">
+        <details>
+          <summary><span class="en">How does Pro activation work with zero network access?</span><span class="cn">软件完全断网，付费后怎么验证激活码？</span></summary>
+          <p><span class="en">After checkout, a stateless Cloudflare Worker signs a compact JSON receipt with our Ed25519 private key and delivers a <code>PQCG1.&lt;payload&gt;.&lt;signature&gt;</code> key. PQCGuard embeds the Ed25519 public verifying key directly in Rust and verifies your signature locally in microseconds with zero outbound requests.</span><span class="cn">支付完成后，无状态边缘函数用 Ed25519 私钥对精简订单凭证签名并签发 <code>PQCG1...</code> 激活码；客户端内置对应 Ed25519 公钥，在彻底断网环境下微秒级本地验签解锁。</span></p>
+        </details>
+        <details>
+          <summary><span class="en">Bitcoin has not activated BIP-360 yet — why audit self-custody addresses today?</span><span class="cn">比特币主网还没激活 BIP-360，现在做地址体检和迁移有什么意义？</span></summary>
+          <p><span class="en">Cryptographers separate long-exposure risk (public keys already published on-chain for years in P2PK, Taproot P2TR, or reused addresses) from short-exposure mempool risk. Moving long-exposure UTXOs into fresh, never-spent P2WPKH or 256-bit P2WSH eliminates the largest attack surface available under today's consensus rules while waiting for BIP-360.</span><span class="cn">密码学上严格区分“长暴露风险”（P2PK、Taproot 与复用地址的公钥长期明文挂在链上）与“短暴露风险”（广播至确认窗口）。在 BIP-360 落地前，将长暴露 UTXO 迁入全新未花费 P2WPKH/P2WSH 是当下唯一可落地的工程防线。</span></p>
+        </details>
+        <details>
+          <summary><span class="en">Why do you warn about Ledger Live CSVs and PSBT non_witness_utxo?</span><span class="cn">为什么你们专门提示 Ledger Live CSV 局限与 PSBT 的 non_witness_utxo？</span></summary>
+          <p><span class="en">Because cryptographic honesty matters more than marketing. Ledger Live accounting CSVs omit per-UTXO change/receive address details, and hardware wallets reject Legacy or fee-unsafe SegWit PSBTs lacking full previous raw transactions. Surfacing these rules upfront prevents wasted time and rejected cold-wallet signatures.</span><span class="cn">因为密码学诚实比营销话术更重要：Ledger Live 会计 CSV 缺少逐 UTXO 地址明细，而冷钱包对缺少完整上一笔原始交易的 PSBT 会直接拒签。把边界提前说透，才能真正帮工程师省时避坑。</span></p>
+        </details>
+        <details>
+          <summary><span class="en">How do I install the browser extension if I prefer Edge, Firefox, or manual verification?</span><span class="cn">支持哪些浏览器和操作系统？如何自行校验完整性？</span></summary>
+          <p><span class="en">Every release publishes verified zero-network packages for Chrome MV3, Microsoft Edge, and Firefox MV3, a standalone offline HTML/Wasm package, single-file native CLI binaries (macOS, Linux, Windows), and a signed macOS Tauri v2 Desktop App — all accompanied by <code>SHA256SUMS.txt</code> and reproducible build scripts.</span><span class="cn">每个版本同步发布 Chrome / Edge / Firefox 三端零网络权限扩展包、单文件离线 HTML/Wasm 版、跨平台单文件 CLI 与 macOS 桌面端，并附带 <code>SHA256SUMS.txt</code> 与可复现构建脚本。</span></p>
+        </details>
+        <details>
+          <summary><span class="en">What is your refund policy?</span><span class="cn">支持退款吗？</span></summary>
+          <p><span class="en">14-day no-questions-asked refund on both Pro ($9.9) and Studio ($29.9) one-time licenses. Email kris@lichenagent.com with your order ID.</span><span class="cn">Pro ($9.9) 与 Studio ($29.9) 均提供 14 天无理由退款，附订单号邮件联系 kris@lichenagent.com 即可处理。</span></p>
+        </details>
+      </div>
+    </section>
+
+    <!-- SECTION 8: FOOTER -->
+    <footer>
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;">
+        <div>
+          <strong>PQCGuard Local by LichenAgent</strong> · XiaTree Technology (Shenzhen) Co., Ltd.<br>
+          <span>Privacy Policy: Zero data collection, zero analytics, zero telemetry, zero network permissions.</span><br>
+          <span>Disclaimer: Static cryptographic analysis and unsigned PSBT drafting tool only. Not financial, investment, or legal advice.</span>
+        </div>
+        <div class="mono" style="text-align:right;">
+          <a href="./app/index.html">Offline App</a> &middot;
+          <a href="../privacy.html">Privacy</a> &middot;
+          <a href="../terms.html">Terms</a> &middot;
+          <a href="mailto:kris@lichenagent.com">kris@lichenagent.com</a>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <script src="landing.js"></script>
+</body>
+</html>

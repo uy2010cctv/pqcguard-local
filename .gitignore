@@ -1,0 +1,15 @@
+/target
+/dist
+/.secrets
+**/*.secret
+**/.env
+**/.env.*
+node_modules/
+apps/desktop/src-tauri/target/
+apps/extension/dist/
+packages/ui-core/pkg/
+web/landing/app/
+web/worker/.wrangler/
+.DS_Store
+*.dmg
+*.zip

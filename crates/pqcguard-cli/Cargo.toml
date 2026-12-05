@@ -1,0 +1,20 @@
+[package]
+name = "pqcguard-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Single-file offline CLI for PQCGuard Local (BTC/EVM exposure, CycloneDX 1.7 CBOM, BIP-174 PSBT, opt-in TLS probe)."
+
+[[bin]]
+name = "pqcguard"
+path = "src/main.rs"
+
+[dependencies]
+pqcguard-core = { path = "../pqcguard-core" }
+pqcguard-cbom = { path = "../pqcguard-cbom" }
+pqcguard-psbt = { path = "../pqcguard-psbt" }
+clap.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+hex.workspace = true
