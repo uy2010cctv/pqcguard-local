@@ -4,8 +4,8 @@ compatibility_date = "2026-12-01"
 
 [vars]
 APP_NAME = "PQCGuard Local by LichenAgent"
-PRO_PRODUCT_IDS = "prod_pqcguard_pro,pri_pqcguard_pro,price_pqcguard_pro"
-STUDIO_PRODUCT_IDS = "prod_pqcguard_studio,pri_pqcguard_studio,price_pqcguard_studio"
+PRO_PRODUCT_IDS = "prod_9yjVYZkzbsFd66lmtJZrH,prod_pqcguard_pro,pri_pqcguard_pro,price_pqcguard_pro"
+STUDIO_PRODUCT_IDS = "prod_2JpwHvnDxu3J0ZFQgOR9fI,prod_pqcguard_studio,pri_pqcguard_studio,price_pqcguard_studio"
 FROM_EMAIL = "licenses@lichenagent.com"
 
 # Configure via `wrangler secret put <NAME>`:

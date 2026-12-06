@@ -33,7 +33,11 @@ function normalizeOrderEvent(provider, event, env) {
     if (!["checkout.completed", "order.paid"].includes(eventType)) {
       return { ignored: true, reason: `Unhandled Creem event: ${eventType}` };
     }
-    const productId = obj.product?.id || obj.product_id || "";
+    const productId =
+      (typeof obj.product === "string" ? obj.product : obj.product?.id) ||
+      (typeof obj.order?.product === "string" ? obj.order.product : obj.order?.product?.id) ||
+      obj.product_id ||
+      "";
     return {
       ignored: false,
       orderId: `PG-CR-${String(obj.order?.id || obj.id || Date.now()).slice(-8).toUpperCase()}`,
@@ -118,6 +122,13 @@ export default {
         service: "pqcguard-license-worker",
         version: "1.2.0",
         providers: ["creem", "paddle", "stripe"],
+        signing_key_configured: Boolean(env.ED25519_PRIVATE_KEY_HEX),
+        webhooks_configured: {
+          creem: Boolean(env.CREEM_WEBHOOK_SECRET),
+          paddle: Boolean(env.PADDLE_WEBHOOK_SECRET),
+          stripe: Boolean(env.STRIPE_WEBHOOK_SECRET),
+        },
+        email_configured: Boolean(env.RESEND_API_KEY),
       });
     }
 

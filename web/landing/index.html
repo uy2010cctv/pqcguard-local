@@ -31,6 +31,17 @@
   </nav>
 
   <main class="wrap">
+    <div id="purchaseBanner" style="display:none;margin-top:20px;padding:16px 20px;background:#FFFFFF;border:1px solid #1F6B4F;border-left:4px solid #1F6B4F;border-radius:6px;">
+      <strong style="color:#161917;">
+        <span class="en">Order received — next step to activate offline</span>
+        <span class="cn">订单已收到 — 离线激活说明</span>
+      </strong>
+      <p style="margin:6px 0 0;font-size:14px;color:var(--muted);">
+        <span class="en">Check your inbox for your signed <code>PQCG1...</code> offline Ed25519 key, then paste it into <a href="./app/index.html" style="color:#1F6B4F;font-weight:600;">Offline Web App -&gt; Verify &amp; License</a> (or run <code>pqcguard license activate "&lt;KEY&gt;"</code>). If you do not see the email within 2 minutes, reply to your receipt or email <a href="mailto:kris@lichenagent.com" style="color:#1F6B4F;">kris@lichenagent.com</a> with your order ID.</span>
+        <span class="cn">请查收发往您下单邮箱的 <code>PQCG1...</code> 离线 Ed25519 激活码，粘贴至 <a href="./app/index.html" style="color:#1F6B4F;font-weight:600;">离线工作台 -&gt; Verify &amp; License</a>（或在 CLI 执行 <code>pqcguard license activate "&lt;KEY&gt;"</code>）即可断网激活。若 2 分钟未收到，请附订单号邮件联系 <a href="mailto:kris@lichenagent.com" style="color:#1F6B4F;">kris@lichenagent.com</a>。</span>
+      </p>
+    </div>
+
     <!-- SECTION 1: HERO -->
     <section class="hero">
       <div class="eyebrow">100% OFFLINE · ZERO NETWORK PERMISSIONS · OPEN-SOURCE RUST CORE</div>
@@ -268,7 +279,7 @@ pqcguard build-psbt ./utxos.json --dest bc1q... --fee-rate 10 --out sweep.psbt</
             <li><span class="en">Hardware-wallet-safe unsigned BIP-174 PSBT planner</span><span class="cn">硬件钱包安全 BIP-174 未签名 PSBT 迁移规划</span></li>
             <li><span class="en">Full directory CBOM -> CycloneDX 1.7, SARIF 2.1.0 &amp; HTML/PDF</span><span class="cn">全目录 CBOM 扫描与 CycloneDX 1.7 / SARIF / PDF 报告</span></li>
           </ul>
-          <a class="btn" href="mailto:kris@lichenagent.com?subject=PQCGuard%20Local%20Pro%20License"><span class="en">Get Lifetime Pro ($9.9)</span><span class="cn">购买 Pro 买断版 ($9.9)</span></a>
+          <a class="btn" href="https://www.creem.io/product/prod_9yjVYZkzbsFd66lmtJZrH" target="_blank" rel="noopener"><span class="en">Get Lifetime Pro ($9.9)</span><span class="cn">购买 Pro 买断版 ($9.9)</span></a>
         </div>
 
         <div class="card">
@@ -280,7 +291,7 @@ pqcguard build-psbt ./utxos.json --dest bc1q... --fee-rate 10 --out sweep.psbt</
             <li><span class="en">Custom firm/auditor header on exported HTML/PDF reports</span><span class="cn">导出报告自定义审计机构抬头与落款</span></li>
             <li><span class="en">CI exit-code templates (`--exit-code-on-high-risk`)</span><span class="cn">CI 门禁脚本与 SARIF 自动化集成模板</span></li>
           </ul>
-          <a class="btn btn-outline" href="mailto:kris@lichenagent.com?subject=PQCGuard%20Local%20Studio%20License"><span class="en">Get Studio 5-Seat ($29.9)</span><span class="cn">购买 Studio 团队版 ($29.9)</span></a>
+          <a class="btn btn-outline" href="https://www.creem.io/product/prod_2JpwHvnDxu3J0ZFQgOR9fI" target="_blank" rel="noopener"><span class="en">Get Studio 5-Seat ($29.9)</span><span class="cn">购买 Studio 团队版 ($29.9)</span></a>
         </div>
       </div>
     </section>

@@ -16,8 +16,8 @@ const baseEnv = {
   CREEM_WEBHOOK_SECRET: "whsec_creem_test_123",
   PADDLE_WEBHOOK_SECRET: "pdl_ntfset_test_456",
   STRIPE_WEBHOOK_SECRET: "whsec_stripe_test_789",
-  PRO_PRODUCT_IDS: "prod_pqcguard_pro,pri_pqcguard_pro,price_pqcguard_pro",
-  STUDIO_PRODUCT_IDS: "prod_pqcguard_studio,pri_pqcguard_studio,price_pqcguard_studio",
+  PRO_PRODUCT_IDS: "prod_9yjVYZkzbsFd66lmtJZrH,prod_pqcguard_pro,pri_pqcguard_pro,price_pqcguard_pro",
+  STUDIO_PRODUCT_IDS: "prod_2JpwHvnDxu3J0ZFQgOR9fI,prod_pqcguard_studio,pri_pqcguard_studio,price_pqcguard_studio",
 };
 
 test("GET /health reports all 3 MoR providers", async () => {
@@ -109,4 +109,30 @@ test("POST /webhooks/stripe verifies t.body HMAC and rejects forged signatures",
     baseEnv,
   );
   assert.equal(forgedRes.status, 401);
+});
+
+test("POST /webhooks/creem maps live Studio product ID inside order.product to 5-seat studio", async () => {
+  const payload = JSON.stringify({
+    eventType: "checkout.completed",
+    object: {
+      id: "ch_live_studio_01",
+      order: { id: "ord_live_studio_99", product: "prod_2JpwHvnDxu3J0ZFQgOR9fI" },
+      customer: { email: "audit@example.org" },
+    },
+  });
+  const sig = bytesToHex(await hmacSha256(baseEnv.CREEM_WEBHOOK_SECRET, payload));
+  const res = await worker.fetch(
+    new Request("https://api.lichenagent.com/webhooks/creem", {
+      method: "POST",
+      headers: { "creem-signature": sig },
+      body: payload,
+    }),
+    baseEnv,
+  );
+  assert.equal(res.status, 200);
+  const data = await res.json();
+  assert.equal(data.ok, true);
+  assert.equal(data.tier, "studio");
+  assert.equal(data.seats, 5);
+  assert.match(data.license_key, /^PQCG1\./);
 });
