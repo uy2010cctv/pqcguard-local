@@ -96,6 +96,7 @@ jobs:
           node apps/extension/build_extensions.mjs
           cd apps/desktop && npm ci
       - name: Build & Notarize macOS Tauri v2 Bundle (Apple Team TJ5667NFTF)
+        shell: bash
         env:
           APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
           APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
@@ -104,6 +105,10 @@ jobs:
           APPLE_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
           APPLE_TEAM_ID: TJ5667NFTF
         run: |
+          if [[ -z "${APPLE_SIGNING_IDENTITY:-}" ]]; then
+            unset APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID
+            echo "Building unsigned macOS DMG (add APPLE_* repository secrets to enable Team TJ5667NFTF notarization)."
+          fi
           cd apps/desktop && npx tauri build --target aarch64-apple-darwin
       - uses: actions/upload-artifact@v4
         with:

@@ -25,7 +25,7 @@ const uiCoreDir = path.join(rootDir, "packages/ui-core");
 const pkgDir = path.join(uiCoreDir, "pkg");
 const distDir = path.join(__dirname, "dist");
 const landingAppDir = path.join(rootDir, "web/landing/app");
-const brandIconSrc = "/Users/kris/搞钱/assets/brand/lichenagent_icon_512.png";
+const repoIconsDir = path.join(__dirname, "icons");
 
 const wasmPath = path.join(pkgDir, "pqcguard_wasm_bg.wasm");
 const gluePath = path.join(pkgDir, "pqcguard_wasm.js");
@@ -64,15 +64,13 @@ glue = glue.replace(
 );
 fs.writeFileSync(gluePath, glue);
 
-// 4. Prepare icons from official LichenAgent 512px PNG
-const iconsDir = path.join(distDir, "_icons");
-fs.mkdirSync(iconsDir, { recursive: true });
+// 4. Verify committed portable icons (16, 48, 128 PNG)
+const iconsDir = repoIconsDir;
 for (const size of [16, 48, 128]) {
-  const outPng = path.join(iconsDir, `icon-${size}.png`);
-  if (fs.existsSync(brandIconSrc)) {
-    execFileSync("sips", ["-z", String(size), String(size), brandIconSrc, "--out", outPng], {
-      stdio: "ignore",
-    });
+  const iconFile = path.join(iconsDir, `icon-${size}.png`);
+  if (!fs.existsSync(iconFile)) {
+    console.error(`Missing required extension icon: ${iconFile}`);
+    process.exit(1);
   }
 }
 
