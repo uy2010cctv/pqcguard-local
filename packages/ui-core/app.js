@@ -409,6 +409,11 @@ async function boot() {
       "SSL-Session:\n    Protocol  : TLSv1.3\n    Cipher    : TLS_AES_256_GCM_SHA384\nServer Temp Key: X25519MLKEM768, 1216 bits";
     $("parseTlsBtn").click();
   });
+  $("sampleTlsGtsR4Btn").addEventListener("click", () => {
+    $("tlsTextInput").value =
+      "Certificate chain\n 0 s:CN = app.example.com\n   i:C = US, O = Google Trust Services, CN = WE1\n 1 s:C = US, O = Google Trust Services, CN = WE1\n   i:C = US, O = Google Trust Services LLC, CN = GTS Root R4\nSSL-Session:\n    Protocol  : TLSv1.3\n    Cipher    : TLS_AES_256_GCM_SHA384\nServer Temp Key: X25519MLKEM768, 1216 bits";
+    $("parseTlsBtn").click();
+  });
   $("sampleTlsLegacyBtn").addEventListener("click", () => {
     $("tlsTextInput").value =
       "SSL-Session:\n    Protocol  : TLSv1.3\n    Cipher    : TLS_AES_256_GCM_SHA384\nServer Temp Key: X25519, 253 bits";

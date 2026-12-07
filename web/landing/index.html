@@ -132,8 +132,8 @@
         <span class="cn">对齐 2026-12-02 NSA/CISA 公告与真实链上密码学边界</span>
       </h2>
       <p style="color:var(--muted);max-width:760px;">
-        <span class="en">Instead of marking every classical key red indiscriminately, PQCGuard distinguishes priority-1 256-bit elliptic curves from CNSA 1.0 interim buffers, separates 160-bit P2SH from 256-bit P2WSH, and clarifies why EIP-7702 does not provide quantum resistance.</span>
-        <span class="cn">不搞一刀切恐吓打分：严格区分 2026-12-02 公告优先告警的 256-bit 椭圆曲线与 CNSA 1.0 过渡缓冲（RSA-3072+/P-384），区分 160 位 P2SH 与 256 位 P2WSH，并明确指出 EIP-7702 仍保留 EOA secp256k1 权限。</span>
+        <span class="en">Instead of marking every classical key red indiscriminately, PQCGuard distinguishes priority-1 256-bit elliptic curves from CNSA 1.0 interim buffers, flags Google Trust Services GTS Root R4 / WE1–WE5 chains (with GTS Root R1 migration commands) and Chrome's March 15, 2027 Intermediate/Root CA P-256 cutoff (not leaf keys), inventories Chinese SM2/TLCP read-only, separates 160-bit P2SH from 256-bit P2WSH, and clarifies why EIP-7702 does not provide quantum resistance. See also our live <a href="../pqc/benchmark/" style="color:var(--accent);font-weight:600;">74-site bilingual TLS/PQC benchmark</a> and pure-DevSecOps <a href="../pqc/" style="color:var(--accent);font-weight:600;">LichenPQC</a> suite.</span>
+        <span class="cn">不搞一刀切恐吓打分：严格区分 2026-12-02 公告优先告警的 256-bit 椭圆曲线与 CNSA 1.0 过渡缓冲（RSA-3072+/P-384），专门识别 Google Trust Services GTS Root R4 / WE1–WE5 链（附 GTS Root R1 迁移命令）与 Chrome 2027-03-15 中间/根 CA P-256 断信规则（查中间/根 CA 而非叶子密钥），提供国密 SM2/TLCP 只读盘点，并区分 160 位 P2SH 与 256 位 P2WSH、明确 EIP-7702 仍保留 EOA secp256k1 权限。另可查看 <a href="../pqc/benchmark/" style="color:var(--accent);font-weight:600;">74 站双语实测榜单</a> 与零涉币 DevSecOps 套件 <a href="../pqc/" style="color:var(--accent);font-weight:600;">LichenPQC</a>。</span>
       </p>
       <table class="matrix-table">
         <thead>
@@ -144,6 +144,11 @@
           </tr>
         </thead>
         <tbody>
+          <tr>
+            <td class="mono">GTS Root R4 / WE1–WE5 &amp; Chrome 2027-03-15 P-256 CA</td>
+            <td><span class="tag tag-crit">CRITICAL · CA CHAIN</span></td>
+            <td><span class="en">Chrome 164+ distrusts ECDSA P-256 Intermediate and Root CA keys starting 2027-03-15 (not leaf keys), and GTS halted WE1/WE2 P-256 intermediates under GTS Root R4 following the Dec 2026 advisories (as Anthropic and OpenAI also accelerated internal PQC migration to H1 2027). Reissue with <code>--preferred-chain "GTS Root R1"</code> (RSA-3072/4096) or Let's Encrypt P-384.</span><span class="cn">Chrome 164+ 将于 2027-03-15 停止信任 ECDSA P-256 中间/根 CA（查 CA 链而非叶子密钥），GTS 已停发 GTS Root R4 下 WE1/WE2 P-256 中间证书（同期 12-05 Anthropic/OpenAI 亦将内部 PQC 迁移提速至 2027 H1）。ACME 请改用 <code>--preferred-chain "GTS Root R1"</code>（RSA-3072/4096）或切换 Let's Encrypt P-384。</span></td>
+          </tr>
           <tr>
             <td class="mono">P-256 / Ed25519 / X25519 / secp256k1 Certs &amp; SSH</td>
             <td><span class="tag tag-crit">CRITICAL · PRIORITY 1</span></td>

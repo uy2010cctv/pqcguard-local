@@ -298,3 +298,130 @@ fn cyclonedx_1_7_sarif_2_1_0_and_studio_watermarked_html_report() {
     assert!(html.contains("PG-2026-STUDIO1"));
     assert!(html.contains("CRITICAL"));
 }
+
+fn openssl_make_cert_with_subj_and_ext(args: &[&str], subj: &str, ext: &str) -> Option<Vec<u8>> {
+    let seq = TMP_SEQ.fetch_add(1, Ordering::Relaxed);
+    let dir = std::env::temp_dir().join(format!("pqc_ext_{}_{}", std::process::id(), seq));
+    let _ = std::fs::create_dir_all(&dir);
+    let key = dir.join("k.key");
+    let cert = dir.join("c.pem");
+    let mut cmd = Command::new("openssl");
+    cmd.arg("req")
+        .arg("-x509")
+        .args(args)
+        .arg("-nodes")
+        .arg("-keyout")
+        .arg(&key)
+        .arg("-out")
+        .arg(&cert)
+        .arg("-days")
+        .arg("1")
+        .arg("-subj")
+        .arg(subj)
+        .arg("-addext")
+        .arg(ext);
+    let out = cmd.output().ok()?;
+    if !out.status.success() {
+        let _ = std::fs::remove_dir_all(&dir);
+        return None;
+    }
+    let bytes = std::fs::read(&cert).ok();
+    let _ = std::fs::remove_dir_all(&dir);
+    bytes
+}
+
+#[test]
+fn x509_distinguishes_chrome_2027_p256_intermediate_ca_vs_leaf_cert() {
+    let ca_pem = openssl_make_cert_with_subj_and_ext(
+        &["-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1"],
+        "/O=Example CA/CN=Example P256 Intermediate",
+        "basicConstraints=critical,CA:TRUE",
+    )
+    .unwrap();
+    let ca_findings = audit_x509_bytes("p256-ca.pem", &ca_pem).unwrap();
+    assert_eq!(ca_findings[0].risk_level, RiskLevel::Critical);
+    assert!(ca_findings[0].nsa_dec2_category.contains("Chrome 2027-03-15 ECDSA P-256 CA Distrust"));
+    assert!(ca_findings[0].recommendation.contains("GTS Root R1"));
+
+    let leaf_pem = openssl_make_cert_with_subj_and_ext(
+        &["-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1"],
+        "/CN=leaf.example.com",
+        "basicConstraints=critical,CA:FALSE",
+    )
+    .unwrap();
+    let leaf_findings = audit_x509_bytes("p256-leaf.pem", &leaf_pem).unwrap();
+    assert_eq!(leaf_findings[0].risk_level, RiskLevel::Critical);
+    assert!(!leaf_findings[0].nsa_dec2_category.contains("Chrome 2027-03-15"));
+    assert!(leaf_findings[0].rationale.contains("not subscriber leaf keys"));
+}
+
+#[test]
+fn x509_detects_gts_root_r4_and_recommends_gts_root_r1() {
+    let gts_r4_pem = openssl_make_cert_with_subj_and_ext(
+        &["-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:secp384r1"],
+        "/O=Google Trust Services LLC/CN=GTS Root R4",
+        "basicConstraints=critical,CA:TRUE",
+    )
+    .unwrap();
+    let findings = audit_x509_bytes("gts-r4.pem", &gts_r4_pem).unwrap();
+    assert!(findings
+        .iter()
+        .any(|f| f.id.starts_with("x509-gts-r4-") && f.risk_level == RiskLevel::Critical && f.recommendation.contains("GTS Root R1")));
+}
+
+#[test]
+fn tls_transcript_detects_gts_root_r4_we1_and_accepts_gts_root_r1() {
+    let r4_tx = "\
+Certificate chain
+ 0 s:CN = app.example.com
+   i:C = US, O = Google Trust Services, CN = WE1
+ 1 s:C = US, O = Google Trust Services, CN = WE1
+   i:C = US, O = Google Trust Services LLC, CN = GTS Root R4
+Protocol  : TLSv1.3
+Server Temp Key: X25519MLKEM768, 1216 bits
+";
+    let f_r4 = audit_openssl_sclient_transcript("gts-r4.example", r4_tx).unwrap();
+    assert!(f_r4.iter().any(|f| f.id.starts_with("tls-gts-r4-") && f.recommendation.contains("GTS Root R1")));
+
+    let r1_tx = "\
+Certificate chain
+ 0 s:CN = app.example.com
+   i:C = US, O = Google Trust Services, CN = WR1
+ 1 s:C = US, O = Google Trust Services, CN = WR1
+   i:C = US, O = Google Trust Services LLC, CN = GTS Root R1
+Protocol  : TLSv1.3
+Server Temp Key: X25519MLKEM768, 1216 bits
+";
+    let f_r1 = audit_openssl_sclient_transcript("gts-r1.example", r1_tx).unwrap();
+    assert!(!f_r1.iter().any(|f| f.id.starts_with("tls-gts-r4-")));
+    assert!(f_r1.iter().any(|f| f.id.starts_with("tls-gts-r1-") && f.risk_level == RiskLevel::TransitionBuffer));
+}
+
+#[test]
+fn config_audit_detects_gts_root_r4_pin_sm2_tlcp_and_ignores_gts_root_r1() {
+    let certbot_r4 = "server = https://dv.acme-v02.api.pki.goog/directory\npreferred_chain = GTS Root R4\n";
+    let f1 = audit_config_text("renewal.conf", certbot_r4).unwrap();
+    assert!(f1.iter().any(|f| f.id.starts_with("cfg-gts-r4-") && f.recommendation.contains("GTS Root R1")));
+
+    let k8s_r4 = "spec:\n  acme:\n    preferredChain: \"GTS Root R4\"\n";
+    let f2 = audit_config_text("issuer.yaml", k8s_r4).unwrap();
+    assert!(f2.iter().any(|f| f.id.starts_with("cfg-gts-r4-")));
+
+    let clean_r1 = "preferred_chain = GTS Root R1\n";
+    let f3 = audit_config_text("clean.conf", clean_r1).unwrap();
+    assert!(!f3.iter().any(|f| f.id.starts_with("cfg-gts-r4-")));
+
+    let gm_nginx = "enable_ntls on;\nssl_ciphers ECC-SM2-SM4-CBC-SM3:ECDHE-SM2-SM4-GCM-SM3;\n";
+    let f4 = audit_config_text("tongsuo.conf", gm_nginx).unwrap();
+    assert!(f4.iter().any(|f| f.id.starts_with("cfg-gm-sm2-") && f.rationale.contains("Not affected by Chrome")));
+}
+
+#[test]
+fn x509_sm2_real_openssl_cert_inventoried_read_only() {
+    if let Some(pem) = openssl_make_cert(&["-newkey", "SM2"]) {
+        let f = audit_x509_bytes("sm2.pem", &pem).unwrap();
+        assert_eq!(f[0].risk_level, RiskLevel::High);
+        assert!(f[0].algorithm.contains("SM2"));
+        assert!(!f[0].nsa_dec2_category.contains("Chrome 2027-03-15 ECDSA P-256 CA Distrust"));
+    }
+}

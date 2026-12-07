@@ -12,6 +12,7 @@ const OID_PRIME256V1: &str = "1.2.840.10045.3.1.7"; // NIST P-256
 const OID_SECP256K1: &str = "1.3.132.0.10";
 const OID_SECP384R1: &str = "1.3.132.0.34"; // NIST P-384
 const OID_SECP521R1: &str = "1.3.132.0.35"; // NIST P-521
+const OID_SM2: &str = "1.2.156.10197.1.301"; // Chinese National Crypto GM/T 0003 SM2 (sm2p256v1)
 const OID_ED25519: &str = "1.3.101.112";
 const OID_ED448: &str = "1.3.101.113";
 const OID_X25519: &str = "1.3.101.110";
@@ -56,6 +57,13 @@ pub fn audit_x509_bytes(source: &str, raw: &[u8]) -> Result<Vec<CryptoFinding>, 
         let (_, cert) = X509Certificate::from_der(der)
             .map_err(|e| PqcGuardError::ParseError(format!("Invalid X.509 DER certificate: {e}")))?;
         let subject = cert.subject().to_string();
+        let issuer = cert.issuer().to_string();
+        let is_ca = cert
+            .basic_constraints()
+            .ok()
+            .flatten()
+            .map(|bc| bc.value.ca)
+            .unwrap_or(false);
         let spki = cert.public_key();
         let alg_oid = spki.algorithm.algorithm.to_id_string();
         let param_oid = spki
@@ -65,8 +73,23 @@ pub fn audit_x509_bytes(source: &str, raw: &[u8]) -> Result<Vec<CryptoFinding>, 
             .and_then(|p| p.as_oid().ok())
             .map(|o| o.to_id_string());
 
-        let (alg_name, bits, risk, nsa_cat, rationale, rec) =
+        let (alg_name, bits, risk, mut nsa_cat, mut rationale, mut rec) =
             classify_x509_key(&alg_oid, param_oid.as_deref(), spki);
+
+        // Distinguish Chrome 2027-03-15 ECDSA P-256 CA distrust (Intermediate/Root CA keys, NOT leaf keys)
+        if alg_oid == OID_EC_PUBLIC_KEY && param_oid.as_deref() == Some(OID_PRIME256V1) {
+            if is_ca {
+                nsa_cat = "Chrome 2027-03-15 ECDSA P-256 CA Distrust + Priority-1 256-bit ECC";
+                rationale = "Intermediate or Root CA certificate uses ECDSA P-256 (secp256r1). Starting March 15, 2027 (Chrome 164+), Chrome stops trusting certificate chains with ECDSA P-256 at the CA level (roots/intermediates, not leaf keys), triggering full-page browser interstitials.".into();
+                rec = "Replace this P-256 CA chain immediately: reissue under RSA-3072/4096 (e.g., Google Trust Services --preferred-chain \"GTS Root R1\") or ECDSA P-384 (e.g., Let's Encrypt P-384), and track NIST FIPS 204 ML-DSA / Merkle Tree Certificates.".into();
+            } else {
+                rationale.push_str(" Note: Chrome's March 15, 2027 P-256 distrust checks Intermediate and Root CA keys in the chain (not subscriber leaf keys); inspect the full chain with `openssl s_client -showcerts` to confirm the issuing CA is not P-256 or GTS Root R4/WE1.");
+            }
+        }
+
+        if is_gts_root_r1_chain(&subject, &issuer) && !is_gts_root_r4_or_ecdsa_intermediate(&subject, &issuer) {
+            rationale.push_str(" Chain uses Google Trust Services GTS Root R1 (RSA-4096), which is GTS's recommended interim chain avoiding Chrome's 2027-03-15 ECDSA P-256 CA distrust.");
+        }
 
         findings.push(CryptoFinding {
             id: format!("x509-{idx}-{}", sanitize_id(source)),
@@ -85,6 +108,23 @@ pub fn audit_x509_bytes(source: &str, raw: &[u8]) -> Result<Vec<CryptoFinding>, 
             rationale,
             recommendation: rec,
         });
+
+        // Flag Google Trust Services GTS Root R4 / WE1-WE5 ECDSA chains with GTS Root R1 migration advice
+        if is_gts_root_r4_or_ecdsa_intermediate(&subject, &issuer) {
+            findings.push(CryptoFinding {
+                id: format!("x509-gts-r4-{idx}-{}", sanitize_id(source)),
+                kind: CryptoAssetKind::X509Certificate,
+                source: source.to_string(),
+                subject: format!("{} (Issuer: {})", if subject.is_empty() { format!("Certificate #{idx}") } else { subject.clone() }, issuer),
+                algorithm: "Google Trust Services GTS Root R4 / WE1–WE5 Chain".into(),
+                oid: None,
+                key_bits: bits,
+                risk_level: RiskLevel::Critical,
+                nsa_dec2_category: "GTS Root R4 Deprecation & Chrome 2027-03-15 P-256 CA Cutoff".into(),
+                rationale: "Certificate chains through Google Trust Services GTS Root R4 (or GlobalSign ECC Root CA - R4 / WE1–WE5 ECDSA intermediates). In Dec 2026 GTS halted ECDSA P-256 intermediate issuance under GTS Root R4 and shifted default ACME issuance to RSA under GTS Root R1 ahead of Chrome's March 15, 2027 ECDSA P-256 CA distrust.".into(),
+                recommendation: "Migrate ACME issuance to GTS Root R1 (RSA-3072/4096): `certbot certonly --server https://dv.acme-v02.api.pki.goog/directory --key-type rsa --rsa-key-size 3072 --preferred-chain \"GTS Root R1\" -d yourdomain.com` or `acme.sh --issue -d yourdomain.com --server google --keylength 3072 --preferred-chain \"GTS Root R1\"` (or switch to Let's Encrypt ECDSA P-384).".into(),
+            });
+        }
 
         // Also check signature algorithm for classically broken SHA-1 / MD5
         let sig_oid = cert.signature_algorithm.algorithm.to_id_string();
@@ -199,12 +239,28 @@ fn classify_x509_key(
             "DSA is deprecated and classically/quantum weak.".into(),
             "Replace immediately with ML-DSA or interim RSA-3072+/P-384.".into(),
         ),
+        OID_SM2 => return (
+            "SM2 (GM/T 0003 sm2p256v1)".into(),
+            Some(256),
+            RiskLevel::High,
+            "Chinese National Crypto SM2 (Read-Only Inventory · Not Chrome WebPKI P-256)",
+            "Certificate uses Chinese National Cryptography SM2 (256-bit elliptic curve). SM2 is not impacted by Chrome's March 15, 2027 WebPKI P-256 CA cutoff, but remains a classical 256-bit curve to inventory for future China NGCC PQC standards. Read-only CBOM inventory only; not a statutory GB/T 39786 assessment.".into(),
+            "Retain compliant SM2/TLCP certificates where domestically mandated, keep public international browsers on separate TLS 1.3 (P-384 / GTS Root R1 + X25519MLKEM768) listeners, and track Tongsuo/GmSSL NGCC updates.".into(),
+        ),
         _ => {}
     }
 
     // ECDSA curves
     if alg_oid == OID_EC_PUBLIC_KEY {
         return match param_oid {
+            Some(OID_SM2) => (
+                "SM2 (GM/T 0003 sm2p256v1)".into(),
+                Some(256),
+                RiskLevel::High,
+                "Chinese National Crypto SM2 (Read-Only Inventory · Not Chrome WebPKI P-256)",
+                "Certificate uses Chinese National Cryptography SM2 (256-bit elliptic curve). Not impacted by Chrome's March 15, 2027 WebPKI P-256 CA cutoff; logged read-only for future NGCC PQC migration tracking (not a statutory GB/T 39786 report).".into(),
+                "Maintain compliant SM2/TLCP listener separately from public WebPKI TLS 1.3 (P-384 / GTS Root R1 + X25519MLKEM768) and track Tongsuo/GmSSL NGCC PQC milestones.".into(),
+            ),
             Some(OID_PRIME256V1) => (
                 "ECDSA P-256 (secp256r1)".into(),
                 Some(256),
@@ -577,6 +633,38 @@ pub fn audit_openssl_sclient_transcript(
         }
     }
 
+    // 4. Detect Google Trust Services GTS Root R4 / WE1-WE5 chains directly in text transcript lines
+    let already_flagged_gts_r4 = findings.iter().any(|f| f.id.starts_with("x509-gts-r4-"));
+    if !already_flagged_gts_r4 && text_mentions_gts_r4_chain(&lower) {
+        findings.push(CryptoFinding {
+            id: format!("tls-gts-r4-{}", sanitize_id(source)),
+            kind: CryptoAssetKind::TlsTranscript,
+            source: source.to_string(),
+            subject: "Certificate Chain (Google Trust Services GTS Root R4 / WE1–WE5)".into(),
+            algorithm: "GTS Root R4 / ECDSA Intermediate Chain".into(),
+            oid: None,
+            key_bits: None,
+            risk_level: RiskLevel::Critical,
+            nsa_dec2_category: "GTS Root R4 Deprecation & Chrome 2027-03-15 P-256 CA Cutoff".into(),
+            rationale: "TLS transcript chains through Google Trust Services GTS Root R4 (or WE1–WE5 / GTS CA 1P5 ECDSA intermediates). GTS suspended P-256 intermediate issuance under GTS Root R4 and shifted default ACME issuance to RSA under GTS Root R1 ahead of Chrome's March 15, 2027 P-256 CA distrust (note Chrome checks Intermediate/Root CA keys, not leaf keys).".into(),
+            recommendation: "Reissue with `--preferred-chain \"GTS Root R1\"` (RSA-3072/4096) via certbot (`--server https://dv.acme-v02.api.pki.goog/directory --key-type rsa --rsa-key-size 3072 --preferred-chain \"GTS Root R1\"`) or acme.sh (`--server google --keylength 3072 --preferred-chain \"GTS Root R1\"`), or migrate to Let's Encrypt ECDSA P-384.".into(),
+        });
+    } else if !already_flagged_gts_r4 && lower.contains("gts root r1") {
+        findings.push(CryptoFinding {
+            id: format!("tls-gts-r1-{}", sanitize_id(source)),
+            kind: CryptoAssetKind::TlsTranscript,
+            source: source.to_string(),
+            subject: "Certificate Chain (Google Trust Services GTS Root R1)".into(),
+            algorithm: "GTS Root R1 (RSA-4096 Interim Chain)".into(),
+            oid: None,
+            key_bits: Some(4096),
+            risk_level: RiskLevel::TransitionBuffer,
+            nsa_dec2_category: "CNSA 1.0 Interim RSA Root (Avoids Chrome 2027-03-15 P-256 CA Cutoff)".into(),
+            rationale: "Transcript chains to Google Trust Services GTS Root R1 (RSA-4096), which avoids Chrome's March 15, 2027 ECDSA P-256 CA distrust while serving as GTS's recommended interim transition root.".into(),
+            recommendation: "Ensure TLS 1.3 hybrid X25519MLKEM768 is active alongside GTS Root R1 and track Merkle Tree Certificates / ML-DSA.".into(),
+        });
+    }
+
     if findings.is_empty() {
         return Err(PqcGuardError::ParseError(
             "No recognizable OpenSSL s_client fields or PEM certificate found in pasted text.".into(),
@@ -729,6 +817,42 @@ pub fn audit_config_text(source: &str, content: &str) -> Result<Vec<CryptoFindin
             }
         }
 
+        // Detect hardcoded Google Trust Services GTS Root R4 / GlobalSign ECC R4 pinning in ACME/K8s/Caddy configs
+        if line_pins_gts_root_r4(&lower) {
+            findings.push(CryptoFinding {
+                id: format!("cfg-gts-r4-{}-{}", idx + 1, sanitize_id(source)),
+                kind: CryptoAssetKind::ConfigDirective,
+                source: format!("{source}:{}", idx + 1),
+                subject: line.to_string(),
+                algorithm: "Pinned GTS Root R4 / ECDSA Intermediate Chain".into(),
+                oid: None,
+                key_bits: None,
+                risk_level: RiskLevel::Critical,
+                nsa_dec2_category: "GTS Root R4 Deprecation & Chrome 2027-03-15 P-256 CA Cutoff".into(),
+                rationale: "Configuration explicitly pins Google Trust Services GTS Root R4 (GTSR4) or GlobalSign ECC Root CA - R4. In Dec 2026 GTS halted ECDSA P-256 intermediate issuance (WE1/WE2) under GTS Root R4 and shifted default ACME chains to RSA under GTS Root R1.".into(),
+                recommendation: "Remove the GTS Root R4 pin and reissue with `--preferred-chain \"GTS Root R1\"` (RSA-3072) in certbot/acme.sh/cert-manager, or switch ACME CA to Let's Encrypt ECDSA P-384.".into(),
+            });
+        }
+
+        // Read-only inventory for Chinese National Cryptography SM2 / TLCP (NTLS) directives
+        if (lower.contains("sm2") || lower.contains("tlcp") || lower.contains("ntls"))
+            && (lower.contains("cipher") || lower.contains("ssl_") || lower.contains("protocol") || lower.contains("curve") || lower.contains("enable_ntls"))
+        {
+            findings.push(CryptoFinding {
+                id: format!("cfg-gm-sm2-{}-{}", idx + 1, sanitize_id(source)),
+                kind: CryptoAssetKind::ConfigDirective,
+                source: format!("{source}:{}", idx + 1),
+                subject: line.to_string(),
+                algorithm: "GM SM2 / TLCP (Read-Only Inventory)".into(),
+                oid: Some(OID_SM2.into()),
+                key_bits: Some(256),
+                risk_level: RiskLevel::High,
+                nsa_dec2_category: "Chinese National Crypto SM2 / TLCP (Not Chrome WebPKI P-256)".into(),
+                rationale: "Detected Chinese National Cryptography SM2 / TLCP (NTLS) configuration. Not affected by Chrome's March 15, 2027 WebPKI P-256 CA cutoff; inventoried read-only for future China NGCC PQC planning (not a statutory GB/T 39786 report).".into(),
+                recommendation: "Keep compliant SM2/TLCP listener separate from public international TLS 1.3 (P-384 / GTS Root R1 + X25519MLKEM768) endpoints and track Tongsuo/GmSSL NGCC updates.".into(),
+            });
+        }
+
         // Detect weak symmetric/hash ciphers (AES-128, SHA1, RC4, 3DES)
         if lower.contains("rc4") || lower.contains("3des") || lower.contains("des-cbc3") || lower.contains("md5") {
             findings.push(CryptoFinding {
@@ -798,6 +922,59 @@ fn extract_openssl_version(lower_line: &str) -> Option<String> {
     } else {
         None
     }
+}
+
+fn is_gts_root_r4_or_ecdsa_intermediate(subject: &str, issuer: &str) -> bool {
+    let combined = format!("{} {}", subject, issuer).to_ascii_lowercase();
+    combined.contains("gts root r4")
+        || combined.contains("globalsign ecc root ca - r4")
+        || (combined.contains("google trust services")
+            && (combined.contains("cn=we1")
+                || combined.contains("cn = we1")
+                || combined.contains("cn=we2")
+                || combined.contains("cn = we2")
+                || combined.contains("cn=we3")
+                || combined.contains("cn = we3")
+                || combined.contains("cn=we4")
+                || combined.contains("cn = we4")
+                || combined.contains("cn=we5")
+                || combined.contains("cn = we5")
+                || combined.contains("gts ca 1p5")
+                || combined.contains("gts ca 1d4")
+                || combined.contains("gts ca 2p2")))
+}
+
+fn is_gts_root_r1_chain(subject: &str, issuer: &str) -> bool {
+    let combined = format!("{} {}", subject, issuer).to_ascii_lowercase();
+    combined.contains("gts root r1")
+}
+
+fn text_mentions_gts_r4_chain(lower: &str) -> bool {
+    lower.contains("gts root r4")
+        || lower.contains("globalsign ecc root ca - r4")
+        || (lower.contains("google trust services")
+            && (lower.contains("cn = we1")
+                || lower.contains("cn=we1")
+                || lower.contains("cn = we2")
+                || lower.contains("cn=we2")
+                || lower.contains("cn = we3")
+                || lower.contains("cn=we3")
+                || lower.contains("cn = we4")
+                || lower.contains("cn=we4")
+                || lower.contains("cn = we5")
+                || lower.contains("cn=we5")
+                || lower.contains("gts ca 1p5")
+                || lower.contains("gts ca 1d4")
+                || lower.contains("gts ca 2p2")))
+}
+
+fn line_pins_gts_root_r4(lower: &str) -> bool {
+    if lower.contains("gts root r1") && !lower.contains("gts root r4") && !lower.contains("gtsr4") {
+        return false;
+    }
+    lower.contains("gts root r4")
+        || lower.contains("gtsr4")
+        || lower.contains("globalsign ecc root ca - r4")
 }
 
 fn sanitize_id(s: &str) -> String {

@@ -180,7 +180,7 @@ fn is_supported_config_file(name: &str, ext: &str) -> bool {
         || name.contains("haproxy")
         || name.contains("envoy")
         || name.contains("openssl")
-        || matches!(ext, "conf" | "cfg" | "cnf")
+        || matches!(ext, "conf" | "cfg" | "cnf" | "yaml" | "yml" | "toml" | "ini")
 }
 
 #[cfg(test)]

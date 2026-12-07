@@ -126,7 +126,7 @@
     <section class="panel" id="panel-cbom">
       <div class="card">
         <h2>Local Certificate, OpenSSH &amp; Config CBOM Audit (NSA 2026-12-02 Policy)</h2>
-        <p class="card-desc">Flags Priority-1 256-bit ECC (P-256, Ed25519, X25519, secp256k1) separately from CNSA 1.0 interim transition buffers (RSA-3072/4096, P-384/P-521), checks OpenSSL &lt; 3.5 and Go &lt; 1.24, and exports CycloneDX 1.7 JSON, SARIF 2.1.0, and printable HTML/PDF reports.</p>
+        <p class="card-desc">Flags Priority-1 256-bit ECC (P-256, Ed25519, X25519, secp256k1), Chrome 2027-03-15 Intermediate/Root CA P-256 distrust, and Google Trust Services GTS Root R4 / WE1–WE5 chains (with GTS Root R1 migration commands) separately from CNSA 1.0 interim buffers (RSA-3072/4096, P-384/P-521) and read-only SM2/TLCP inventory. Checks OpenSSL &lt; 3.5 and Go &lt; 1.24, exporting CycloneDX 1.7 JSON, SARIF 2.1.0, and printable HTML/PDF reports.</p>
 
         <div class="dropzone" id="cbomDropzone">
           <strong>Select or drop local files (.pem, .crt, .der, .pub, authorized_keys, nginx.conf, go.mod, Dockerfile)</strong>
@@ -152,6 +152,7 @@
           <div class="row">
             <button type="button" class="btn" id="parseTlsBtn">Parse TLS Transcript Offline</button>
             <button type="button" class="btn btn-secondary btn-small" id="sampleTlsPqcBtn">Sample: X25519MLKEM768</button>
+            <button type="button" class="btn btn-secondary btn-small" id="sampleTlsGtsR4Btn">Sample: GTS Root R4 / WE1</button>
             <button type="button" class="btn btn-secondary btn-small" id="sampleTlsLegacyBtn">Sample: Classical X25519</button>
           </div>
         </div>
