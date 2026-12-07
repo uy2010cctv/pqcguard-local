@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PQCGuard Local by LichenAgent — Offline Post-Quantum Cryptographic Audit</title>
-  <meta name="description" content="Pure-local, zero-network post-quantum cryptographic audit for X.509 certificates, OpenSSH keys, CycloneDX 1.7 CBOMs, and Bitcoin/EVM self-custody exposure. Powered by Rust and WebAssembly.">
+  <title>PQCGuard Local by LichenAgent — Air-Gapped BTC/EVM Self-Custody &amp; PSBT Post-Quantum Audit</title>
+  <meta name="description" content="Pure-local, zero-network post-quantum exposure auditor for Bitcoin self-custody (P2PK/Taproot/reused addresses/xpub/BIP-174 non_witness_utxo PSBT), EVM secp256k1 EOAs, and Web3 node CBOMs. Powered by Rust and WebAssembly.">
   <link rel="canonical" href="https://lichenagent.com/pqcguard/">
   <link rel="stylesheet" href="landing.css">
 </head>
@@ -44,14 +44,18 @@
 
     <!-- SECTION 1: HERO -->
     <section class="hero">
-      <div class="eyebrow">100% OFFLINE · ZERO NETWORK PERMISSIONS · OPEN-SOURCE RUST CORE</div>
+      <div class="eyebrow">WEB3 SELF-CUSTODY &amp; ON-CHAIN PQC AUDIT · 100% AIR-GAPPED RUST + WASM</div>
       <h1>
-        <span class="en">Know Your Post-Quantum Risk. Without Uploading a Single Byte.</span>
-        <span class="cn">30 秒查清后量子密码暴露面，零字节离开本机。</span>
+        <span class="en">Audit BTC &amp; EVM Post-Quantum Exposure and Draft Safe Offline PSBTs. Zero Bytes Leave Your Machine.</span>
+        <span class="cn">纯离线查清 BTC / EVM 链上后量子暴露面并构建安全未签名 PSBT，零字节离开本机。</span>
       </h1>
       <p class="lead">
-        <span class="en">Local cryptographic audit for X.509 certificates, OpenSSH keys, CycloneDX 1.7 CBOMs, and Bitcoin/EVM self-custody exposure. Compiled from one pure-Rust core into a single-file CLI, macOS Desktop App, zero-permission browser extensions, and an offline WebAssembly tool. No account. No cloud. No subscription.</span>
-        <span class="cn">基于同一套纯 Rust 内核编译的纯本地后量子体检工具：覆盖 X.509 证书、OpenSSH 密钥、CycloneDX 1.7 CBOM 目录扫描，以及 BTC/EVM 公钥暴露审计与硬件钱包安全 BIP-174 未签名 PSBT 草稿。支持单文件 CLI、macOS 桌面端、零网络权限扩展与离线 WebAssembly 版。无账号、无云端、无订阅。</span>
+        <span class="en">Purpose-built for Bitcoin/EVM self-custody holders, cold-wallet operators, and Web3 security studios: audit long-exposed P2PK/Taproot/reused addresses, run watch-only xpub derivation, generate hardware-wallet-safe BIP-174 unsigned PSBTs (enforcing <code>non_witness_utxo</code>), and inspect Web3 node CBOMs strictly offline. No account. No cloud. No subscription.</span>
+        <span class="cn">专为比特币/以太坊自托管持币人、冷钱包运维与 Web3 安全审计工作室打造：纯本地排查 P2PK / Taproot / 复用地址公钥暴露、只读 xpub 派生、构建硬件钱包兼容的 BIP-174 未签名 PSBT（强制 <code>non_witness_utxo</code> 校验），并附带 Web3 节点 CBOM 盘点。无账号、无云端、无订阅。</span>
+      </p>
+      <p style="font-size:13.5px;color:var(--muted);margin:10px 0 18px;">
+        <span class="en">Need a <strong>100% zero-blockchain Web2 SRE / DevSecOps suite</strong> (Chrome 2027-03-15 P-256 CA chains, OpenSSH P-384, GitHub Marketplace CI Action)? Use our separate pure-infrastructure edition: <a href="../pqc/" style="color:#1F6B4F;font-weight:600;">LichenPQC (/pqc/)</a>.</span>
+        <span class="cn">如果你需要<strong>纯 Web2 运维/企业零涉币套件</strong>（专注 Chrome 2027-03-15 P-256 CA 证书链、OpenSSH P-384 与 GitHub Action CI 门禁），请直接使用独立纯基础架构版：<a href="../pqc/" style="color:#1F6B4F;font-weight:600;">LichenPQC (/pqc/)</a>。</span>
       </p>
       <div class="cta-row">
         <a class="btn" href="./app/index.html">
@@ -185,35 +189,16 @@
         <span class="cn">一套纯 Rust 核心，双工作台协同交付</span>
       </h2>
       <div class="tabs">
-        <button type="button" class="tab-btn active" data-pane="pane-cbom">
-          <span class="en">Dev CBOM &amp; Infrastructure Audit</span>
-          <span class="cn">开发者证书与 CBOM 盘点</span>
+        <button type="button" class="tab-btn active" data-pane="pane-crypto">
+          <span class="en">1. Self-Custody Crypto &amp; Offline PSBT</span>
+          <span class="cn">1. 自托管加密资产与离线 PSBT</span>
         </button>
-        <button type="button" class="tab-btn" data-pane="pane-crypto">
-          <span class="en">Self-Custody Crypto &amp; Offline PSBT</span>
-          <span class="cn">自托管加密资产与离线 PSBT</span>
+        <button type="button" class="tab-btn" data-pane="pane-cbom">
+          <span class="en">2. Web3 Node &amp; Infra CBOM Audit</span>
+          <span class="cn">2. Web3 节点与基础设施 CBOM 盘点</span>
         </button>
       </div>
-      <div class="tab-pane active" id="pane-cbom">
-        <div class="grid-2">
-          <div class="card">
-            <h3><span class="en">CycloneDX 1.7 + SARIF 2.1.0 + Printable Reports</span><span class="cn">CycloneDX 1.7 + SARIF 2.1.0 + 可交付报告</span></h3>
-            <p style="color:var(--muted);">
-              <span class="en">Recursively scan repositories, <code>/etc/ssl</code>, <code>~/.ssh</code>, Nginx/Caddy/HAProxy/OpenSSL configs, <code>go.mod</code>, and <code>Dockerfile</code> without touching private key files. Drop CI exit codes directly into pre-commit hooks with <code>--exit-code-on-high-risk</code>.</span>
-              <span class="cn">离线递归扫描代码库、<code>/etc/ssl</code>、<code>~/.ssh</code>、Nginx/OpenSSL 配置与 <code>go.mod</code>/<code>Dockerfile</code>，自动绕过私钥文件不读取；支持 <code>--exit-code-on-high-risk</code> 接入本地 Git Hook 或私有 CI。</span>
-            </p>
-          </div>
-          <div class="card">
-            <h3><span class="en">Single-File CLI Example</span><span class="cn">单文件离线 CLI 示例</span></h3>
-            <pre>pqcguard scan-cbom ./infra \
-  --cyclonedx cbom-1.7.cdx.json \
-  --sarif pqc-findings.sarif.json \
-  --html audit-report.html \
-  --exit-code-on-high-risk</pre>
-          </div>
-        </div>
-      </div>
-      <div class="tab-pane" id="pane-crypto">
+      <div class="tab-pane active" id="pane-crypto">
         <div class="grid-2">
           <div class="card">
             <h3><span class="en">Hardware-Wallet-Safe BIP-174 PSBT Planning</span><span class="cn">硬件钱包安全 BIP-174 未签名 PSBT</span></h3>
@@ -227,6 +212,25 @@
             <pre>pqcguard derive-xpub "wpkh([fp/84'/0'/0']zpub...)" --receive 50
 pqcguard audit-csv ./sparrow-history.csv --html reuse.html
 pqcguard build-psbt ./utxos.json --dest bc1q... --fee-rate 10 --out sweep.psbt</pre>
+          </div>
+        </div>
+      </div>
+      <div class="tab-pane" id="pane-cbom">
+        <div class="grid-2">
+          <div class="card">
+            <h3><span class="en">CycloneDX 1.7 + SARIF 2.1.0 + Printable Reports</span><span class="cn">CycloneDX 1.7 + SARIF 2.1.0 + 可交付报告</span></h3>
+            <p style="color:var(--muted);">
+              <span class="en">Recursively scan Web3 node repositories, <code>/etc/ssl</code>, <code>~/.ssh</code>, Nginx/Caddy/HAProxy/OpenSSL configs, <code>go.mod</code>, and <code>Dockerfile</code> without touching private key files. Drop CI exit codes directly into pre-commit hooks with <code>--exit-code-on-high-risk</code>.</span>
+              <span class="cn">离线递归扫描 Web3 节点仓库、<code>/etc/ssl</code>、<code>~/.ssh</code>、Nginx/OpenSSL 配置与 <code>go.mod</code>/<code>Dockerfile</code>，自动绕过私钥文件不读取；支持 <code>--exit-code-on-high-risk</code> 接入本地 Git Hook 或私有 CI。</span>
+            </p>
+          </div>
+          <div class="card">
+            <h3><span class="en">Single-File CLI Example</span><span class="cn">单文件离线 CLI 示例</span></h3>
+            <pre>pqcguard scan-cbom ./infra \
+  --cyclonedx cbom-1.7.cdx.json \
+  --sarif pqc-findings.sarif.json \
+  --html audit-report.html \
+  --exit-code-on-high-risk</pre>
           </div>
         </div>
       </div>
@@ -332,7 +336,7 @@ pqcguard build-psbt ./utxos.json --dest bc1q... --fee-rate 10 --out sweep.psbt</
     <footer>
       <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;">
         <div>
-          <strong>PQCGuard Local by LichenAgent</strong> · Operated by <strong>夏树科技（深圳）有限公司</strong> (Xiatree Technology (Shenzhen) Co., Ltd.), Shenzhen, Guangdong, China<br>
+          <strong>PQCGuard Local by LichenAgent</strong> · Operated by <strong>夏树科技（深圳）有限公司</strong> (Xiatree Technology (Shenzhen) Co., Ltd.) · Legal Representative: 方圆 (Kris Fang), Shenzhen, Guangdong, China<br>
           <span>Privacy Policy: Zero data collection, zero analytics, zero telemetry, zero network permissions.</span><br>
           <span>Disclaimer: Static cryptographic analysis and unsigned PSBT drafting tool only. Not financial, investment, or legal advice.</span>
         </div>
