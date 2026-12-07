@@ -81,7 +81,7 @@ function makeManifest(browser) {
     short_name: "PQCGuard",
     version: "1.2.0",
     description:
-      "Strictly offline cryptographic audit utility for inspecting public address formats, X.509 certificates, OpenSSH keys, and local CBOM reports.",
+      "Offline post-quantum cryptographic audit for X.509 certificates, OpenSSH keys, CycloneDX 1.7 CBOMs, and BTC/EVM formats.",
     permissions: ["storage"],
     host_permissions: [],
     action: {
