@@ -372,6 +372,16 @@ async function boot() {
   $("cbomFileInput").addEventListener("change", (e) => {
     if (e.target.files?.length) handleCbomFiles(e.target.files);
   });
+  $("samplePairingBtn")?.addEventListener("click", async () => {
+    hideSecretGuard();
+    const sampleSol = `pragma solidity ^0.8.20;\ncontract Groth16Verifier {\n  function verify() external view returns (bool ok) {\n    assembly { ok := staticcall(gas(), 0x08, 0, 0x180, 0, 0x20) }\n  }\n}\n`;
+    const sampleCargo = `[dependencies]\nark-bn254 = "0.5"\nark-bls12-381 = "0.5"\nblst = "0.3"\nleanxmss = "0.1"\n`;
+    const r1 = await runtime.auditConfig("Groth16Verifier.sol", sampleSol);
+    const r2 = await runtime.auditConfig("Cargo.toml", sampleCargo);
+    if (r1.ok) cbomFindings.push(...r1.data);
+    if (r2.ok) cbomFindings.push(...r2.data);
+    renderCbomResults();
+  });
   const dz = $("cbomDropzone");
   dz.addEventListener("dragover", (e) => {
     e.preventDefault();

@@ -781,7 +781,7 @@ checksum = "4a6394b9e965e73d0a289ee54f589087e2c676aedf60885baf52c76b771e4958"
 
 [[package]]
 name = "pqcguard-cbom"
-version = "1.2.0"
+version = "1.2.1"
 dependencies = [
  "hex",
  "ignore",
@@ -793,7 +793,7 @@ dependencies = [
 
 [[package]]
 name = "pqcguard-cli"
-version = "1.2.0"
+version = "1.2.1"
 dependencies = [
  "clap",
  "hex",
@@ -806,7 +806,7 @@ dependencies = [
 
 [[package]]
 name = "pqcguard-core"
-version = "1.2.0"
+version = "1.2.1"
 dependencies = [
  "base64",
  "bech32",
@@ -828,7 +828,7 @@ dependencies = [
 
 [[package]]
 name = "pqcguard-psbt"
-version = "1.2.0"
+version = "1.2.1"
 dependencies = [
  "base64",
  "bech32",
@@ -846,7 +846,7 @@ dependencies = [
 
 [[package]]
 name = "pqcguard-wasm"
-version = "1.2.0"
+version = "1.2.1"
 dependencies = [
  "pqcguard-core",
  "pqcguard-psbt",

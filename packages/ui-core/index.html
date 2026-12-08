@@ -125,13 +125,16 @@
     <!-- TAB 3: DEV CBOM & CERTIFICATES -->
     <section class="panel" id="panel-cbom">
       <div class="card">
-        <h2>Local Certificate, OpenSSH &amp; Config CBOM Audit (NSA 2026-12-02 Policy)</h2>
-        <p class="card-desc">Flags Priority-1 256-bit ECC (P-256, Ed25519, X25519, secp256k1), Chrome 2027-03-15 Intermediate/Root CA P-256 distrust, and Google Trust Services GTS Root R4 / WE1–WE5 chains (with GTS Root R1 migration commands) separately from CNSA 1.0 interim buffers (RSA-3072/4096, P-384/P-521) and read-only SM2/TLCP inventory. Checks OpenSSL &lt; 3.5 and Go &lt; 1.24, exporting CycloneDX 1.7 JSON, SARIF 2.1.0, and printable HTML/PDF reports.</p>
+        <h2>Local Certificate, OpenSSH, Contract &amp; Config CBOM Audit (2026-12-08 Baseline)</h2>
+        <p class="card-desc">Flags classically weak <code>BN254 / alt_bn128 / ecPairing (0x08)</code> (EF 2026-12-06 warning), downgraded <code>BLS12-381</code> (~117–120-bit), Priority-1 256-bit ECC (P-256, Ed25519, X25519, secp256k1), Chrome 2027-03-15 Intermediate/Root CA P-256 distrust, and GTS Root R4 chains separately from CNSA 1.0 interim buffers (RSA-3072/4096, P-384/P-521), OpenSSH <code>mldsa87-p384</code>, and <code>leanXMSS / ERC-8517</code>. Exports CycloneDX 1.7 JSON, SARIF 2.1.0, and printable HTML/PDF reports.</p>
 
         <div class="dropzone" id="cbomDropzone">
-          <strong>Select or drop local files (.pem, .crt, .der, .pub, authorized_keys, nginx.conf, go.mod, Dockerfile)</strong>
+          <strong>Select or drop local files (.sol, .circom, Cargo.toml, package.json, .pem, .crt, .der, .pub, authorized_keys, nginx.conf, go.mod, Dockerfile)</strong>
           <div class="sub">Files are read strictly in local memory. Private key blocks trigger SecretGuard immediately.</div>
-          <input type="file" id="cbomFileInput" multiple style="margin-top:10px;">
+          <div class="row" style="justify-content:center;margin-top:10px;">
+            <input type="file" id="cbomFileInput" multiple>
+            <button type="button" class="btn btn-secondary btn-small" id="samplePairingBtn">Sample: BN254 + BLS12-381 + leanXMSS</button>
+          </div>
         </div>
 
         <div class="desktop-block" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);">
@@ -216,7 +219,7 @@
 
     <footer>
       <div>Static cryptographic inspection and unsigned PSBT drafting only. Never accesses private keys, never signs, never broadcasts.</div>
-      <div class="mono">PQCGuard Local v1.2 · LichenAgent</div>
+      <div class="mono">PQCGuard Local v1.2.1 · LichenAgent</div>
     </footer>
   </main>
 

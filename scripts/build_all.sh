@@ -37,7 +37,7 @@ cp target/release/pqcguard dist/pqcguard-macos-arm64
 cp apps/extension/dist/pqcguard-*-mv3.zip dist/
 for dmg in apps/desktop/src-tauri/target/release/bundle/dmg/*.dmg; do
   if [[ -f "$dmg" ]]; then
-    cp "$dmg" dist/pqcguard-local-1.2.0-macos-arm64.dmg
+    cp "$dmg" dist/pqcguard-local-1.2.1-macos-arm64.dmg
   fi
 done
 (cd dist && shasum -a 256 pqcguard-* > SHA256SUMS.txt && cat SHA256SUMS.txt)

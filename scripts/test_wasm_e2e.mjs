@@ -23,7 +23,7 @@ const rootDir = path.resolve(__dirname, "..");
 const wasmBytes = Uint8Array.from(Buffer.from(WASM_BASE64, "base64"));
 wasmMod.initSync({ module: wasmBytes });
 
-assert.equal(wasmMod.engine_version(), "1.2.0");
+assert.equal(wasmMod.engine_version(), "1.2.1");
 
 // 1. SecretGuard blocks BIP-39 seed
 const secretRes = JSON.parse(
@@ -112,4 +112,16 @@ assert.ok(html.includes("#FAFAF9"));
 assert.ok(html.includes("wasm-e2e@lichenagent.com"));
 assert.ok(html.includes("default-src 'none'"));
 
-console.log("PASS: Wasm E2E verified (initSync zero-fetch + SecretGuard + Worker->Wasm Ed25519 + PSBT + CycloneDX 1.7 + SARIF 2.1.0 + HTML)");
+// 6. BN254 / BLS12-381 / leanXMSS static rules inside Wasm
+const pairingRes = JSON.parse(
+  wasmMod.audit_config_json(
+    "Cargo.toml",
+    '[dependencies]\nark-bn254 = "0.5"\nark-bls12-381 = "0.5"\nleanxmss = "0.1"\n',
+  ),
+);
+assert.equal(pairingRes.ok, true);
+assert.ok(pairingRes.data.some((f) => f.algorithm.includes("BN254") && f.risk_level === "CRITICAL"));
+assert.ok(pairingRes.data.some((f) => f.algorithm.includes("BLS12-381") && f.risk_level === "HIGH"));
+assert.ok(pairingRes.data.some((f) => f.algorithm.includes("leanXMSS") && f.risk_level === "PQC_READY"));
+
+console.log("PASS: Wasm E2E verified (initSync zero-fetch + SecretGuard + Worker->Wasm Ed25519 + PSBT + BN254/BLS12-381 + CycloneDX 1.7 + SARIF 2.1.0 + HTML)");

@@ -43,7 +43,10 @@ pub fn scan_directory(root: &Path) -> Result<CbomScanReport, PqcGuardError> {
         .git_ignore(true)
         .filter_entry(|e| {
             let name = e.file_name().to_string_lossy();
-            !matches!(name.as_ref(), ".git" | "node_modules" | "target" | ".secrets")
+            !matches!(
+                name.as_ref(),
+                ".git" | "node_modules" | "target" | ".secrets" | "dist" | "build" | "out" | "artifacts" | "cache" | "__pycache__" | ".venv" | "vendor"
+            )
         })
         .build();
 
@@ -173,14 +176,26 @@ fn is_likely_private_key_filename(name: &str, ext: &str) -> bool {
 }
 
 fn is_supported_config_file(name: &str, ext: &str) -> bool {
+    if matches!(name, "package-lock.json" | "yarn.lock" | "pnpm-lock.yaml" | "cargo.lock") {
+        return false;
+    }
     name == "go.mod"
+        || name == "cargo.toml"
+        || name == "package.json"
+        || name == "requirements.txt"
+        || name == "pyproject.toml"
+        || name == "foundry.toml"
+        || name == "remappings.txt"
         || name == "caddyfile"
         || name.starts_with("dockerfile")
         || name.contains("nginx")
         || name.contains("haproxy")
         || name.contains("envoy")
         || name.contains("openssl")
-        || matches!(ext, "conf" | "cfg" | "cnf" | "yaml" | "yml" | "toml" | "ini")
+        || matches!(
+            ext,
+            "conf" | "cfg" | "cnf" | "yaml" | "yml" | "toml" | "ini" | "sol" | "circom" | "rs" | "go" | "ts" | "js" | "mjs" | "py"
+        )
 }
 
 #[cfg(test)]
@@ -223,13 +238,25 @@ mod tests {
             "ssl_protocols TLSv1.3;\nssl_ecdh_curve X25519MLKEM768:secp384r1;\n",
         )
         .unwrap();
+        fs::write(
+            tmp.join("Groth16Verifier.sol"),
+            "pragma solidity ^0.8.20;\ncontract V { function f() external view { assembly { pop(staticcall(gas(), 0x08, 0, 0, 0, 0)) } } }\n",
+        )
+        .unwrap();
+        fs::write(
+            tmp.join("Cargo.toml"),
+            "[dependencies]\nark-bls12-381 = \"0.5\"\n",
+        )
+        .unwrap();
 
         let report = scan_directory(&tmp).unwrap();
         assert!(report.private_key_files_skipped >= 2);
-        assert!(report.critical_count >= 2); // P-256 cert + Ed25519 SSH key
-        assert!(report.high_count >= 1); // go 1.21
+        assert!(report.critical_count >= 3); // P-256 cert + Ed25519 SSH key + BN254 precompile
+        assert!(report.high_count >= 2); // go 1.21 + BLS12-381 dep
         assert!(report.transition_count >= 1); // RSA-3072 CNSA 1.0 buffer
         assert!(report.pqc_ready_count >= 1); // X25519MLKEM768 nginx directive
+        assert!(report.findings.iter().any(|f| f.algorithm.contains("BN254")));
+        assert!(report.findings.iter().any(|f| f.algorithm.contains("BLS12-381")));
 
         let cdx = cyclonedx::to_cyclonedx_1_7("demo", &report.findings, "2026-12-05T00:00:00Z");
         assert_eq!(cdx["bomFormat"], "CycloneDX");

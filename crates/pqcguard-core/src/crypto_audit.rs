@@ -372,6 +372,7 @@ pub fn audit_openssh_pubkeys(source: &str, content: &str) -> Result<Vec<CryptoFi
                 || t.starts_with("ecdsa-sha2-")
                 || t.starts_with("sk-ssh-")
                 || t.starts_with("sk-ecdsa-")
+                || t.starts_with("mldsa")
         }) else {
             continue;
         };
@@ -383,6 +384,14 @@ pub fn audit_openssh_pubkeys(source: &str, content: &str) -> Result<Vec<CryptoFi
             .unwrap_or_else(|| format!("line {}", line_no + 1));
 
         let (alg, bits, risk, cat, rationale, rec) = match key_type {
+            "ssh-mldsa87-p384" | "mldsa87-p384" | "ssh-mldsa44-ed25519" | "ssh-mldsa65-p256" => (
+                format!("OpenSSH {key_type} (Composite ML-DSA)"),
+                None,
+                RiskLevel::PqcReady,
+                "OpenSSH Composite ML-DSA Post-Quantum Auth Key (Dec 2026)",
+                format!("SSH key uses OpenSSH composite post-quantum signature algorithm {key_type} (NIST FIPS 204 ML-DSA paired with classical ECC)."),
+                "Verify remote sshd versions support this composite key type and keep hybrid KEX (mlkem768x25519-sha256) active.".into(),
+            ),
             "ssh-ed25519" | "sk-ssh-ed25519@openssh.com" => (
                 format!("OpenSSH {key_type}"),
                 Some(256),
@@ -674,12 +683,29 @@ pub fn audit_openssl_sclient_transcript(
     Ok(findings)
 }
 
-/// Audit TLS/service configuration & runtime version files (Nginx, Caddy, HAProxy, Envoy,
-/// OpenSSL config, `go.mod`, `Dockerfile`).
+/// Audit TLS/service configuration, smart contracts, ZK circuits, and dependency manifests
+/// (Nginx, Caddy, HAProxy, Envoy, OpenSSL, `go.mod`, `Dockerfile`, `Cargo.toml`, `package.json`, `.sol`, `.circom`, etc.).
 pub fn audit_config_text(source: &str, content: &str) -> Result<Vec<CryptoFinding>, PqcGuardError> {
     enforce_secret_guard(content, true)?;
     let mut findings = Vec::new();
     let lower_src = source.to_ascii_lowercase();
+    let is_code_or_manifest = lower_src.ends_with(".sol")
+        || lower_src.ends_with(".circom")
+        || lower_src.ends_with(".rs")
+        || lower_src.ends_with(".go")
+        || lower_src.ends_with(".ts")
+        || lower_src.ends_with(".js")
+        || lower_src.ends_with(".mjs")
+        || lower_src.ends_with(".py")
+        || lower_src.ends_with("cargo.toml")
+        || lower_src.ends_with("package.json")
+        || lower_src.ends_with("requirements.txt")
+        || lower_src.ends_with("pyproject.toml")
+        || lower_src.ends_with("foundry.toml")
+        || lower_src.ends_with("remappings.txt");
+    let mut bn254_hits = 0usize;
+    let mut bls12_hits = 0usize;
+    let mut leanxmss_hits = 0usize;
 
     for (idx, raw_line) in content.lines().enumerate() {
         let line = raw_line.trim();
@@ -687,6 +713,58 @@ pub fn audit_config_text(source: &str, content: &str) -> Result<Vec<CryptoFindin
             continue;
         }
         let lower = line.to_ascii_lowercase();
+
+        // Pairing-curve & Web3 PQ rules (BN254 classical break, BLS12-381 downgrade, leanXMSS/ERC-8517/8519)
+        if bn254_hits < 5 && line_references_bn254(&lower) {
+            bn254_hits += 1;
+            findings.push(CryptoFinding {
+                id: format!("cfg-bn254-{}-{}", idx + 1, sanitize_id(source)),
+                kind: CryptoAssetKind::RuntimeVersion,
+                source: format!("{source}:{}", idx + 1),
+                subject: truncate_subject(line, 120),
+                algorithm: "BN254 / alt_bn128 Pairing Curve (~78-bit classical)".into(),
+                oid: None,
+                key_bits: Some(254),
+                risk_level: RiskLevel::Critical,
+                nsa_dec2_category: "Classically Weak Pairing Curve (EF 2026-12-06 BN254 Warning)".into(),
+                rationale: "Detected BN254 / alt_bn128 pairing-curve or EVM ecPairing (0x08) reference. On 2026-12-06 the Ethereum Foundation warned that BN254 (~78-bit security) can no longer be trusted against well-resourced classical adversaries (accelerated by AI-assisted cryptanalysis). Immutable contracts hardcoding BN254 cannot be upgraded in place.".into(),
+                recommendation: "Verify whether this BN254 verifier protects funds or unguarded ZK withdrawals; migrate upgradeable verifiers toward hash-based STARKs or higher-margin curves and confirm fallback safeguards.".into(),
+            });
+        }
+
+        if bls12_hits < 5 && line_references_bls12_381(&lower) {
+            bls12_hits += 1;
+            findings.push(CryptoFinding {
+                id: format!("cfg-bls12-381-{}-{}", idx + 1, sanitize_id(source)),
+                kind: CryptoAssetKind::RuntimeVersion,
+                source: format!("{source}:{}", idx + 1),
+                subject: truncate_subject(line, 120),
+                algorithm: "BLS12-381 Pairing Curve (~117–120-bit classical)".into(),
+                oid: None,
+                key_bits: Some(381),
+                risk_level: RiskLevel::High,
+                nsa_dec2_category: "Downgraded Pairing Curve (2026-12-06 Revision · pq-devnet-2 Replacement Track)".into(),
+                rationale: "Detected BLS12-381 pairing-curve dependency. Effective classical security estimates were revised down to ~117–120 bits (flagged on 2026-12-06 as no longer comfortably safe against nation-state/AI-assisted attacks, alongside Shor's quantum vulnerability); Ethereum consensus is prototyping hash-based leanXMSS replacements in pq-devnet-2.".into(),
+                recommendation: "Inventory all BLS12-381 validator, bridge, and threshold-signature paths in CycloneDX CBOM and track hash-based / STARK PQ replacements (leanXMSS, ERC-8517, ERC-8519).".into(),
+            });
+        }
+
+        if leanxmss_hits < 5 && line_references_leanxmss(&lower) {
+            leanxmss_hits += 1;
+            findings.push(CryptoFinding {
+                id: format!("cfg-leanxmss-{}-{}", idx + 1, sanitize_id(source)),
+                kind: CryptoAssetKind::RuntimeVersion,
+                source: format!("{source}:{}", idx + 1),
+                subject: truncate_subject(line, 120),
+                algorithm: "leanXMSS / Hash-Based PQ Consensus Track".into(),
+                oid: None,
+                key_bits: None,
+                risk_level: RiskLevel::PqcReady,
+                nsa_dec2_category: "Post-Quantum Hash-Based Signature Track (ERC-8517 / ERC-8519)".into(),
+                rationale: "Detected hash-based post-quantum signature or keystore reference (leanXMSS / ERC-8517 / ERC-8519 / pq-devnet-2).".into(),
+                recommendation: "Keep parameter sets aligned with current pq-devnet-2 client specs and enforce strict stateful XMSS key-index management.".into(),
+            });
+        }
 
         // Detect Go runtime version in go.mod (< 1.24 lacks default X25519MLKEM768)
         if lower_src.ends_with("go.mod") && lower.starts_with("go ") {
@@ -853,6 +931,11 @@ pub fn audit_config_text(source: &str, content: &str) -> Result<Vec<CryptoFindin
             });
         }
 
+        // Skip server-config-specific weak-cipher heuristics on general source/manifest files to avoid false positives
+        if is_code_or_manifest {
+            continue;
+        }
+
         // Detect weak symmetric/hash ciphers (AES-128, SHA1, RC4, 3DES)
         if lower.contains("rc4") || lower.contains("3des") || lower.contains("des-cbc3") || lower.contains("md5") {
             findings.push(CryptoFinding {
@@ -977,6 +1060,78 @@ fn line_pins_gts_root_r4(lower: &str) -> bool {
         || lower.contains("globalsign ecc root ca - r4")
 }
 
+fn line_references_bn254(lower: &str) -> bool {
+    if lower.contains("bn254")
+        || lower.contains("alt_bn128")
+        || lower.contains("bn128")
+        || lower.contains("ecpairing")
+        || lower.contains("staticcall(gas(), 0x08")
+        || lower.contains("staticcall(gas(), 8,")
+    {
+        return true;
+    }
+    if lower.contains("bn256")
+        && (lower.contains("crypto")
+            || lower.contains("ethereum")
+            || lower.contains("gnark")
+            || lower.contains("cloudflare")
+            || lower.contains("pairing")
+            || lower.contains("curve")
+            || lower.contains("halo2")
+            || lower.contains("ark")
+            || lower.contains("snark")
+            || lower.contains("groth16")
+            || lower.contains("plonk"))
+    {
+        return true;
+    }
+    false
+}
+
+fn line_references_bls12_381(lower: &str) -> bool {
+    if lower.contains("bls12-381")
+        || lower.contains("bls12_381")
+        || lower.contains("bls12381")
+        || lower.contains("eip-2537")
+        || lower.contains("eip2537")
+        || lower.contains("supranational/blst")
+        || lower.contains("chainsafe/blst")
+        || lower.contains("blst-ts")
+        || lower.contains("py_ecc.bls")
+    {
+        return true;
+    }
+    if lower.contains("blst")
+        && (lower.contains("\"blst\"")
+            || lower.contains("'blst'")
+            || lower.contains("blst =")
+            || lower.contains("blst=")
+            || lower.contains("blst::")
+            || lower.contains("blst/"))
+    {
+        return true;
+    }
+    false
+}
+
+fn line_references_leanxmss(lower: &str) -> bool {
+    lower.contains("leanxmss")
+        || lower.contains("lean_xmss")
+        || lower.contains("erc-8517")
+        || lower.contains("erc8517")
+        || lower.contains("erc-8519")
+        || lower.contains("erc8519")
+        || lower.contains("pq-devnet-2")
+}
+
+fn truncate_subject(s: &str, max_chars: usize) -> String {
+    let mut out: String = s.chars().take(max_chars).collect();
+    if s.chars().count() > max_chars {
+        out.push_str("...");
+    }
+    out
+}
+
 fn sanitize_id(s: &str) -> String {
     s.chars()
         .map(|c| if c.is_ascii_alphanumeric() { c } else { '-' })
@@ -1038,5 +1193,47 @@ Server Temp Key: X25519, 253 bits
         let docker = "FROM debian:bookworm\nRUN apt-get install -y openssl=3.0.13\n";
         let dk_findings = audit_config_text("Dockerfile", docker).unwrap();
         assert!(dk_findings.iter().any(|f| f.algorithm.contains("OpenSSL 3.0.13")));
+    }
+
+    #[test]
+    fn bn254_bls12_381_and_leanxmss_rules_work_without_noise() {
+        let sol = "\
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+contract Verifier {
+    function verifyProof() internal view returns (bool ok) {
+        // calls EVM alt_bn128 ecPairing precompile 0x08
+        assembly { ok := staticcall(gas(), 0x08, 0, 0x180, 0, 0x20) }
+    }
+}
+";
+        let sol_findings = audit_config_text("Groth16Verifier.sol", sol).unwrap();
+        assert_eq!(sol_findings.len(), 1);
+        assert_eq!(sol_findings[0].risk_level, RiskLevel::Critical);
+        assert!(sol_findings[0].algorithm.contains("BN254"));
+
+        let cargo = "\
+[dependencies]
+ark-bn254 = \"0.5\"
+ark-bls12-381 = \"0.5\"
+blst = \"0.3\"
+leanxmss = \"0.1\"
+# unrelated normal dep with md5 in name should not trigger config weak-hash rule on Cargo.toml
+md5-compat = \"0.1\"
+";
+        let cargo_findings = audit_config_text("Cargo.toml", cargo).unwrap();
+        assert!(cargo_findings.iter().any(|f| f.algorithm.contains("BN254") && f.risk_level == RiskLevel::Critical));
+        assert!(cargo_findings.iter().any(|f| f.algorithm.contains("BLS12-381") && f.risk_level == RiskLevel::High));
+        assert!(cargo_findings.iter().any(|f| f.algorithm.contains("leanXMSS") && f.risk_level == RiskLevel::PqcReady));
+        assert!(!cargo_findings.iter().any(|f| f.algorithm.contains("RC4")));
+    }
+
+    #[test]
+    fn openssh_mldsa87_p384_is_pqc_ready() {
+        let key = "ssh-mldsa87-p384 AAAATESTCOMPOSITEKEY ops@pqc-host\n";
+        let res = audit_openssh_pubkeys("authorized_keys", key).unwrap();
+        assert_eq!(res.len(), 1);
+        assert_eq!(res[0].risk_level, RiskLevel::PqcReady);
+        assert!(res[0].algorithm.contains("mldsa87-p384"));
     }
 }

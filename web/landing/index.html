@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PQCGuard Local by LichenAgent — Air-Gapped BTC/EVM Self-Custody &amp; PSBT Post-Quantum Audit</title>
-  <meta name="description" content="Pure-local, zero-network post-quantum exposure auditor for Bitcoin self-custody (P2PK/Taproot/reused addresses/xpub/BIP-174 non_witness_utxo PSBT), EVM secp256k1 EOAs, and Web3 node CBOMs. Powered by Rust and WebAssembly.">
+  <title>PQCGuard Local by LichenAgent — Air-Gapped BTC/EVM Self-Custody, BN254/BLS12-381 &amp; PSBT Audit</title>
+  <meta name="description" content="Pure-local, zero-network cryptographic auditor for Bitcoin self-custody (P2PK/Taproot/reused addresses/xpub/BIP-174 non_witness_utxo PSBT), Ethereum BN254/alt_bn128 and BLS12-381 repo dependencies, and Web3 node CBOMs. Powered by Rust and WebAssembly.">
   <link rel="canonical" href="https://lichenagent.com/pqcguard/">
   <link rel="stylesheet" href="landing.css">
 </head>
@@ -50,8 +50,8 @@
         <span class="cn">纯离线查清 BTC / EVM 链上后量子暴露面并构建安全未签名 PSBT，零字节离开本机。</span>
       </h1>
       <p class="lead">
-        <span class="en">Purpose-built for Bitcoin/EVM self-custody holders, cold-wallet operators, and Web3 security studios: audit long-exposed P2PK/Taproot/reused addresses, run watch-only xpub derivation, generate hardware-wallet-safe BIP-174 unsigned PSBTs (enforcing <code>non_witness_utxo</code>), and inspect Web3 node CBOMs strictly offline. No account. No cloud. No subscription.</span>
-        <span class="cn">专为比特币/以太坊自托管持币人、冷钱包运维与 Web3 安全审计工作室打造：纯本地排查 P2PK / Taproot / 复用地址公钥暴露、只读 xpub 派生、构建硬件钱包兼容的 BIP-174 未签名 PSBT（强制 <code>non_witness_utxo</code> 校验），并附带 Web3 节点 CBOM 盘点。无账号、无云端、无订阅。</span>
+        <span class="en">Purpose-built for Bitcoin/EVM self-custody holders, ZK/L2 engineers, and Web3 security studios: audit long-exposed P2PK/Taproot/reused addresses, run watch-only xpub derivation, generate hardware-wallet-safe BIP-174 unsigned PSBTs (enforcing <code>non_witness_utxo</code>) ahead of institutional Bitcoin PQ signature proposals, and scan contracts/manifests offline for classically weak <code>BN254 / alt_bn128</code> (EF Dec 6 warning) and downgraded <code>BLS12-381</code> dependencies. No account. No cloud. No subscription.</span>
+        <span class="cn">专为比特币/以太坊自托管持币人、ZK/L2 工程师与 Web3 审计团队打造：纯本地排查 P2PK / Taproot / 复用地址公钥暴露、只读 xpub 派生、构建硬件钱包兼容的 BIP-174 未签名 PSBT（强制 <code>non_witness_utxo</code> 校验），并离线扫描合约与依赖清单中的 <code>BN254 / alt_bn128</code>（EF 12-06 经典弱点警报）与降级 <code>BLS12-381</code> 暴露点。无账号、无云端、无订阅。</span>
       </p>
       <p style="font-size:13.5px;color:var(--muted);margin:10px 0 18px;">
         <span class="en">Need a <strong>100% zero-blockchain Web2 SRE / DevSecOps suite</strong> (Chrome 2027-03-15 P-256 CA chains, OpenSSH P-384, GitHub Marketplace CI Action)? Use our separate pure-infrastructure edition: <a href="../pqc/" style="color:#1F6B4F;font-weight:600;">LichenPQC (/pqc/)</a>.</span>
@@ -62,9 +62,9 @@
           <span class="en">Launch Offline WebAssembly Tool</span>
           <span class="cn">立即打开离线 WebAssembly 体检台</span>
         </a>
-        <a class="btn btn-outline" href="https://github.com/uy2010cctv/pqcguard-local/releases/tag/v1.2.0" target="_blank" rel="noopener">
-          <span class="en">Download CLI / macOS / Extensions (v1.2.0)</span>
-          <span class="cn">下载单文件 CLI / macOS 桌面端 / 三端扩展 (v1.2.0)</span>
+        <a class="btn btn-outline" href="https://github.com/uy2010cctv/pqcguard-local/releases/latest" target="_blank" rel="noopener">
+          <span class="en">Download CLI / macOS / Extensions (v1.2.1)</span>
+          <span class="cn">下载单文件 CLI / macOS 桌面端 / 三端扩展 (v1.2.1)</span>
         </a>
         <a class="btn btn-outline" href="#pricing">
           <span class="en">Lifetime Pro — $9.9</span>
@@ -74,7 +74,7 @@
       <div class="trust-bar">
         <span>Only "storage" permission</span>
         <span>connect-src 'none' (zero fetch)</span>
-        <span>NSA 2026-12-02 + NIST FIPS 203/204/205</span>
+        <span>BN254 / BLS12-381 + PSBT + NIST FIPS 203/204/205</span>
         <span>Never touches private keys</span>
       </div>
     </section>
@@ -148,6 +148,16 @@
           </tr>
         </thead>
         <tbody>
+          <tr>
+            <td class="mono">BN254 / alt_bn128 / EVM ecPairing (0x08)</td>
+            <td><span class="tag tag-crit">CRITICAL · CLASSICAL (DEC 6)</span></td>
+            <td><span class="en">Flagged by the Ethereum Foundation on 2026-12-06 (~78-bit security) as unsafe even against well-resourced classical adversaries. PQCGuard v1.2.1 scans <code>.sol</code>, <code>.circom</code>, <code>Cargo.toml</code>, and <code>package.json</code> offline to locate hardcoded BN254 verifiers and dependencies before migrating to hash-based STARKs or higher-margin curves.</span><span class="cn">2026-12-06 以太坊基金会明确警告 BN254（约 78-bit）在经典算力下已不再可信。PQCGuard v1.2.1 支持纯离线扫描 <code>.sol</code>、<code>.circom</code>、<code>Cargo.toml</code> 与 <code>package.json</code>，快速定位硬编码 BN254 校验器与依赖以便迁移至哈希 STARK 或更高安全边际方案。</span></td>
+          </tr>
+          <tr>
+            <td class="mono">BLS12-381 / Validator &amp; Bridge Pairing</td>
+            <td><span class="tag tag-crit">HIGH · DOWNGRADED (~117-120 BIT)</span></td>
+            <td><span class="en">Security margin revised down to ~117–120 bits (2026-12-06 consensus warning; Ethereum <code>pq-devnet-2</code> prototypes hash-based <code>leanXMSS</code> + <code>ERC-8517/8519</code> replacements). Inventory <code>ark-bls12-381</code> / <code>blst</code> usage in CycloneDX 1.7 CBOMs today.</span><span class="cn">经典安全边际下修至 117–120 bit（12-06 共识层降级提醒，以太坊 <code>pq-devnet-2</code> 正推进基于哈希的 <code>leanXMSS</code> 与 <code>ERC-8517/8519</code> 替代方案）。先在本地 CBOM 盘清 <code>ark-bls12-381</code> / <code>blst</code> 依赖路径。</span></td>
+          </tr>
           <tr>
             <td class="mono">GTS Root R4 / WE1–WE5 &amp; Chrome 2027-03-15 P-256 CA</td>
             <td><span class="tag tag-crit">CRITICAL · CA CHAIN</span></td>
@@ -314,8 +324,8 @@ pqcguard build-psbt ./utxos.json --dest bc1q... --fee-rate 10 --out sweep.psbt</
           <p><span class="en">After checkout, a stateless Cloudflare Worker signs a compact JSON receipt with our Ed25519 private key and delivers a <code>PQCG1.&lt;payload&gt;.&lt;signature&gt;</code> key. PQCGuard embeds the Ed25519 public verifying key directly in Rust and verifies your signature locally in microseconds with zero outbound requests.</span><span class="cn">支付完成后，无状态边缘函数用 Ed25519 私钥对精简订单凭证签名并签发 <code>PQCG1...</code> 激活码；客户端内置对应 Ed25519 公钥，在彻底断网环境下微秒级本地验签解锁。</span></p>
         </details>
         <details>
-          <summary><span class="en">Bitcoin has not activated BIP-360 yet — why audit self-custody addresses today?</span><span class="cn">比特币主网还没激活 BIP-360，现在做地址体检和迁移有什么意义？</span></summary>
-          <p><span class="en">Cryptographers separate long-exposure risk (public keys already published on-chain for years in P2PK, Taproot P2TR, or reused addresses) from short-exposure mempool risk. Moving long-exposure UTXOs into fresh, never-spent P2WPKH or 256-bit P2WSH eliminates the largest attack surface available under today's consensus rules while waiting for BIP-360.</span><span class="cn">密码学上严格区分“长暴露风险”（P2PK、Taproot 与复用地址的公钥长期明文挂在链上）与“短暴露风险”（广播至确认窗口）。在 BIP-360 落地前，将长暴露 UTXO 迁入全新未花费 P2WPKH/P2WSH 是当下唯一可落地的工程防线。</span></p>
+          <summary><span class="en">Bitcoin has not activated a PQ soft fork yet — why audit self-custody addresses and PSBTs today?</span><span class="cn">比特币主网还没激活抗量子软分叉，现在做地址体检和 PSBT 迁移有什么意义？</span></summary>
+          <p><span class="en">On December 7, 2026, the nine-member Bitcoin Security Consortium backed Bitcoin developers targeting draft post-quantum signature proposals by end of January 2027, while major holders continue opposing freezing existing coins. Cryptographers separate long-exposure risk (public keys already published on-chain for years in P2PK, Taproot P2TR, or reused addresses) from short-exposure mempool risk. Moving long-exposure UTXOs via offline hardware-wallet-safe PSBTs into fresh, never-spent P2WPKH or 256-bit P2WSH eliminates the largest attack surface available under today's consensus rules.</span><span class="cn">2026-12-07 九家头部机构组成的 Bitcoin Security Consortium 公开出资支持开发者在 2027 年 1 月底前提交抗量子签名草案，但业内仍反对冻结存量币。密码学上严格区分“长暴露风险”（P2PK、Taproot 与复用地址的公钥长期明文挂在链上）与“短暴露风险”（广播至确认窗口）。在软分叉落地前，通过离线 PSBT 将长暴露 UTXO 迁入全新未花费 P2WPKH/P2WSH 是当下最务实的工程防线。</span></p>
         </details>
         <details>
           <summary><span class="en">Why do you warn about Ledger Live CSVs and PSBT non_witness_utxo?</span><span class="cn">为什么你们专门提示 Ledger Live CSV 局限与 PSBT 的 non_witness_utxo？</span></summary>
@@ -343,7 +353,7 @@ pqcguard build-psbt ./utxos.json --dest bc1q... --fee-rate 10 --out sweep.psbt</
         <div class="mono" style="text-align:right;">
           <a href="./app/index.html">Offline App</a> &middot;
           <a href="https://github.com/uy2010cctv/pqcguard-local" target="_blank" rel="noopener">GitHub Core</a> &middot;
-          <a href="https://github.com/uy2010cctv/pqcguard-local/releases/tag/v1.2.0" target="_blank" rel="noopener">v1.2.0 &amp; SHA256SUMS</a> &middot;
+          <a href="https://github.com/uy2010cctv/pqcguard-local/releases/latest" target="_blank" rel="noopener">v1.2.1 &amp; SHA256SUMS</a> &middot;
           <a href="../privacy.html">Privacy</a> &middot;
           <a href="../terms.html">Terms</a> &middot;
           <a href="mailto:kris@lichenagent.com">kris@lichenagent.com</a>
