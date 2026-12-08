@@ -264,15 +264,15 @@ pqcguard build-psbt ./utxos.json --dest bc1q... --fee-rate 10 --out sweep.psbt</
       </div>
     </section>
 
-    <!-- SECTION 6: PRICING -->
+    <!-- SECTION 6: PRICING & 72-HOUR AUDIT -->
     <section id="pricing">
       <h2>
-        <span class="en">One-Time Pricing. No Subscription Trap.</span>
-        <span class="cn">一次买断，拒绝按月订阅焦虑税。</span>
+        <span class="en">Self-Serve Offline Licenses &amp; Fixed-Scope 72-Hour ZK / Wallet Audits.</span>
+        <span class="cn">一次买断离线授权 + 72 小时固定价 BN254 / 钱包迁移审计。</span>
       </h2>
-      <p style="color:var(--muted);max-width:740px;">
-        <span class="en">Pay once, receive an Ed25519 offline license key (`PQCG1...`), and activate Pro features across Browser Extensions, Offline Web App, macOS Desktop, and CLI forever — even inside an air-gapped environment.</span>
-        <span class="cn">一次性付费即可获得 Ed25519 离线签名激活码（<code>PQCG1...</code>），在彻底断网环境下永久解锁扩展、离线网页版、桌面端与单文件 CLI。</span>
+      <p style="color:var(--muted);max-width:760px;">
+        <span class="en">Start free locally, buy a one-time Ed25519 offline license key (<code>PQCG1...</code>), or hand off a fixed-scope 72-hour BN254 / alt_bn128 &amp; self-custody PQC readiness audit with signed CycloneDX 1.7 deliverables.</span>
+        <span class="cn">先用免费离线版自查，按需一次买断 Ed25519 离线激活码（<code>PQCG1...</code>），或直接选用固定价 72 小时 BN254 / 合约与冷钱包 PQC 迁移审计交付包。</span>
       </p>
       <div class="grid-3">
         <div class="card">
@@ -288,7 +288,7 @@ pqcguard build-psbt ./utxos.json --dest bc1q... --fee-rate 10 --out sweep.psbt</
         </div>
 
         <div class="card card-featured">
-          <div class="tag tag-ok" style="margin-bottom:8px;">MOST POPULAR</div>
+          <div class="tag tag-ok" style="margin-bottom:8px;">SELF-SERVE · 1 USER</div>
           <h3>Lifetime Pro</h3>
           <div class="price">$9.9</div>
           <div class="price-sub"><span class="en">One-time · 1 user · All platforms</span><span class="cn">一次性买断 · 全平台通用</span></div>
@@ -296,9 +296,9 @@ pqcguard build-psbt ./utxos.json --dest bc1q... --fee-rate 10 --out sweep.psbt</
             <li><span class="en">Unlimited batch address &amp; full CSV history reuse audits</span><span class="cn">无限批量地址与完整钱包 CSV 历史复用审计</span></li>
             <li><span class="en">Watch-only xpub/Descriptor derivation (up to 10,000/chain)</span><span class="cn">只读 xpub/Descriptor 大规模派生体检</span></li>
             <li><span class="en">Hardware-wallet-safe unsigned BIP-174 PSBT planner</span><span class="cn">硬件钱包安全 BIP-174 未签名 PSBT 迁移规划</span></li>
-            <li><span class="en">Full directory CBOM -> CycloneDX 1.7, SARIF 2.1.0 &amp; HTML/PDF</span><span class="cn">全目录 CBOM 扫描与 CycloneDX 1.7 / SARIF / PDF 报告</span></li>
+            <li><span class="en">Full directory CBOM -&gt; CycloneDX 1.7, SARIF 2.1.0 &amp; HTML/PDF</span><span class="cn">全目录 CBOM 扫描与 CycloneDX 1.7 / SARIF / PDF 报告</span></li>
           </ul>
-          <a class="btn" href="https://www.creem.io/product/prod_9yjVYZkzbsFd66lmtJZrH" target="_blank" rel="noopener"><span class="en">Get Lifetime Pro ($9.9)</span><span class="cn">购买 Pro 买断版 ($9.9)</span></a>
+          <button class="btn pqcg-pick-tier" data-tier="pro_990" type="button"><span class="en">Request Instant Pro Invoice ($9.9)</span><span class="cn">申请 Pro 离线授权 ($9.9)</span></button>
         </div>
 
         <div class="card">
@@ -308,9 +308,88 @@ pqcguard build-psbt ./utxos.json --dest bc1q... --fee-rate 10 --out sweep.psbt</
           <ul class="clean">
             <li><span class="en">Everything in Lifetime Pro (5 offline devices)</span><span class="cn">包含 Pro 全部能力（5 台设备离线授权）</span></li>
             <li><span class="en">Custom firm/auditor header on exported HTML/PDF reports</span><span class="cn">导出报告自定义审计机构抬头与落款</span></li>
-            <li><span class="en">CI exit-code templates (`--exit-code-on-high-risk`)</span><span class="cn">CI 门禁脚本与 SARIF 自动化集成模板</span></li>
+            <li><span class="en">CI exit-code templates (<code>--exit-code-on-high-risk</code>)</span><span class="cn">CI 门禁脚本与 SARIF 自动化集成模板</span></li>
           </ul>
-          <a class="btn btn-outline" href="https://www.creem.io/product/prod_2JpwHvnDxu3J0ZFQgOR9fI" target="_blank" rel="noopener"><span class="en">Get Studio 5-Seat ($29.9)</span><span class="cn">购买 Studio 团队版 ($29.9)</span></a>
+          <button class="btn btn-outline pqcg-pick-tier" data-tier="studio_2990" type="button"><span class="en">Request Studio 5-Seat Invoice ($29.9)</span><span class="cn">申请 Studio 团队版 ($29.9)</span></button>
+        </div>
+      </div>
+
+      <h3 style="margin-top:28px;margin-bottom:8px;">
+        <span class="en">Fixed-Scope 72-Hour BN254 / ZK &amp; Self-Custody Migration Audits</span>
+        <span class="cn">72 小时固定价 BN254 / ZK 与托管钱包 PQC 迁移审计交付</span>
+      </h3>
+      <p style="color:var(--muted);max-width:780px;margin-top:0;">
+        <span class="en">Built for protocol teams responding to the December 6, 2026 BN254 (~78-bit classical) advisory and institutional custodians migrating long-exposure Taproot / reused UTXOs without touching private keys.</span>
+        <span class="cn">面向响应 2026-12-06 BN254（约 78-bit 经典警报）的协议研发团队，以及需要无私钥迁移长暴露 Taproot / 复用 UTXO 的自托管与机构财务团队。</span>
+      </p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:18px;margin-top:14px;">
+        <div class="card card-featured">
+          <div class="tag tag-ok" style="margin-bottom:8px;">72-HOUR TURNAROUND · SINGLE REPO OR TREASURY</div>
+          <h3>BN254 / ZK &amp; Wallet PQC Audit</h3>
+          <div class="price">$490 <span style="font-size:13px;font-weight:500;color:var(--muted);">fixed · 50% deposit</span></div>
+          <ul class="clean">
+            <li><span class="en">Full static inventory of <code>BN254 / alt_bn128 / ecPairing(0x08)</code>, <code>BLS12-381</code>, and Chrome 2027 RPC/TLS chains</span><span class="cn">完整排查 <code>BN254 / alt_bn128 / ecPairing(0x08)</code>、<code>BLS12-381</code> 与节点 TLS 链路</span></li>
+            <li><span class="en">Signed CycloneDX 1.7 + SARIF 2.1.0 + migration roadmap (BLS12-381 / STARK / leanXMSS)</span><span class="cn">签章 CycloneDX 1.7 + SARIF 2.1.0 与 BLS12-381 / STARK / leanXMSS 迁移路线图</span></li>
+            <li><span class="en">Hardware-wallet-safe unsigned BIP-174 PSBT verification checklist (zero private keys ever handled)</span><span class="cn">硬件钱包安全未签名 BIP-174 PSBT 核验清单（全程零触碰私钥）</span></li>
+            <li><span class="en">Includes Studio 5-seat offline <code>PQCG1</code> license + GitHub CI blocking workflow</span><span class="cn">含 Studio 5 席位离线 <code>PQCG1</code> 授权与 GitHub CI 阻断模板</span></li>
+          </ul>
+          <button class="btn pqcg-pick-tier" data-tier="audit_490" type="button"><span class="en">Book 72h BN254 / Wallet Audit ($490)</span><span class="cn">预约 72 小时迁移审计 ($490)</span></button>
+        </div>
+
+        <div class="card">
+          <div class="tag" style="margin-bottom:8px;">MULTI-REPO PROTOCOL &amp; INFRA · UP TO 10 REPOS</div>
+          <h3>Protocol-Wide PQC Readiness &amp; PR Pack</h3>
+          <div class="price">$1,490 <span style="font-size:13px;font-weight:500;color:var(--muted);">fixed · 50% deposit</span></div>
+          <ul class="clean">
+            <li><span class="en">Up to 10 repositories (Solidity / Circom / Rust ZK) + public RPC/API TLS chains</span><span class="cn">最多 10 个核心仓库（Solidity / Circom / Rust ZK）+ 公网 RPC/API TLS 全链审计</span></li>
+            <li><span class="en">PR-ready CI gates, verifier deprecation markers, and ACME/TLS P-256 remediation diffs</span><span class="cn">直接可合入的 CI 阻断门禁、验证器迁移标记与 TLS P-256 修复 PR</span></li>
+            <li><span class="en">Board / grant / auditor-ready CycloneDX 1.7 dossier + 14-day regression check</span><span class="cn">董事会/基金会评审级 CycloneDX 1.7 档案与 14 天回归复验</span></li>
+          </ul>
+          <button class="btn btn-outline pqcg-pick-tier" data-tier="protocol_1490" type="button"><span class="en">Book Protocol Readiness Pack ($1,490)</span><span class="cn">预约协议全栈交付包 ($1,490)</span></button>
+        </div>
+      </div>
+
+      <div id="order-intake" class="card" style="margin-top:20px;background:#FAFAF9;">
+        <h3 style="margin-top:0;margin-bottom:6px;">
+          <span class="en">Instant Commercial Invoice &amp; Order Intake (Zero-Network Form · 2-Hour Response)</span>
+          <span class="cn">离线生成商业报价单 / 授权申请（零外联表单 · 2 小时内响应）</span>
+        </h3>
+        <p style="font-size:13.5px;color:var(--muted);margin-top:0;">
+          <span class="en">Automated card checkout is finishing merchant verification, so all licenses and 72-hour audits settle directly via Commercial Invoice: <strong>US ACH / Fedwire (PingPong / Epay corporate USD account for Xiatree Technology (Shenzhen) Co., Ltd.)</strong>, <strong>Upwork Direct Contract Escrow</strong>, or <strong>PayPal / Invoice link</strong>.</span>
+          <span class="cn">自动化刷卡通道正在完成商户复核，当前所有授权与 72 小时审计统一经商业发票直接结算：支持 <strong>美国本地 ACH / Fedwire 对公美元收款（PingPong / Epay）</strong>、<strong>Upwork 托管合同</strong> 或 <strong>人民币对公转账开票</strong>。</span>
+        </p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;">
+          <div>
+            <label for="pqcg-tier" style="display:block;font-size:12.5px;font-weight:600;margin-bottom:4px;">Package</label>
+            <select id="pqcg-tier" style="width:100%;padding:8px 10px;border:1px solid #d5d0c6;border-radius:6px;background:#fff;color:#161917;">
+              <option value="pro_990">Lifetime Pro — $9.9 (1 seat, offline PQCG1 key)</option>
+              <option value="studio_2990">Studio / Audit Team — $29.9 (5 seats + CI)</option>
+              <option value="audit_490" selected>72h BN254 / ZK &amp; Wallet PQC Audit — $490 fixed</option>
+              <option value="protocol_1490">Protocol-Wide PQC Readiness &amp; PR Pack — $1,490 fixed</option>
+            </select>
+          </div>
+          <div>
+            <label for="pqcg-pay" style="display:block;font-size:12.5px;font-weight:600;margin-bottom:4px;">Settlement Method</label>
+            <select id="pqcg-pay" style="width:100%;padding:8px 10px;border:1px solid #d5d0c6;border-radius:6px;background:#fff;color:#161917;">
+              <option value="US ACH / Fedwire Corporate Invoice (PingPong / Epay USD)">US ACH / Fedwire Corporate Invoice (USD)</option>
+              <option value="Upwork Direct Contract Escrow">Upwork Direct Contract Escrow</option>
+              <option value="PayPal / Card Invoice Link">PayPal / Card Invoice Link</option>
+            </select>
+          </div>
+          <div>
+            <label for="pqcg-target" style="display:block;font-size:12.5px;font-weight:600;margin-bottom:4px;">Public Repo URL or Organization</label>
+            <input id="pqcg-target" type="text" placeholder="e.g. github.com/org/repo" style="width:100%;padding:8px 10px;border:1px solid #d5d0c6;border-radius:6px;background:#fff;color:#161917;">
+          </div>
+          <div>
+            <label for="pqcg-email" style="display:block;font-size:12.5px;font-weight:600;margin-bottom:4px;">Email (for Invoice / PQCG1 Key)</label>
+            <input id="pqcg-email" type="email" placeholder="security@protocol.xyz" style="width:100%;padding:8px 10px;border:1px solid #d5d0c6;border-radius:6px;background:#fff;color:#161917;">
+          </div>
+        </div>
+        <textarea id="pqcg-order-preview" rows="6" readonly style="width:100%;margin-top:10px;padding:10px;border:1px solid #d5d0c6;border-radius:6px;background:#fff;color:#161917;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;"></textarea>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px;">
+          <button id="pqcg-copy-btn" class="btn" type="button">Copy Order &amp; Invoice Request</button>
+          <a id="pqcg-mailto-btn" class="btn btn-outline" href="mailto:kris@lichenagent.com">Send via Email (kris@lichenagent.com)</a>
+          <span id="pqcg-copy-status" style="font-size:13px;color:#1F6B4F;"></span>
         </div>
       </div>
     </section>
