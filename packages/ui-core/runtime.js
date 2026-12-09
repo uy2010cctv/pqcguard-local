@@ -22,7 +22,7 @@ export class PqcRuntime {
   constructor() {
     this.isTauri = typeof window !== "undefined" && Boolean(window.__TAURI_INTERNALS__);
     this.ready = false;
-    this.engineVersion = "1.2.0";
+    this.engineVersion = "1.2.1";
   }
 
   async init() {

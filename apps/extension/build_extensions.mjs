@@ -79,7 +79,7 @@ function makeManifest(browser) {
     manifest_version: 3,
     name: "PQCGuard Local by LichenAgent",
     short_name: "PQCGuard",
-    version: "1.2.0",
+    version: "1.2.1",
     description:
       "Offline post-quantum cryptographic audit for X.509 certificates, OpenSSH keys, CycloneDX 1.7 CBOMs, and BTC/EVM formats.",
     permissions: ["storage"],

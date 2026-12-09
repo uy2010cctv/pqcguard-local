@@ -1,6 +1,6 @@
 [package]
 name = "pqcguard-desktop"
-version = "1.2.0"
+version = "1.2.1"
 edition = "2021"
 authors = ["Kris Fang <kris@lichenagent.com>"]
 description = "PQCGuard Local by LichenAgent — Air-Gapped Native Desktop App (Tauri v2)"

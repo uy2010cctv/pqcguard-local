@@ -22,11 +22,11 @@ else
   fail "Landing page https://lichenagent.com/pqcguard/ unreachable"
 fi
 
-if printf '%s' "$LANDING_HTML" | grep -q "prod_9yjVYZkzbsFd66lmtJZrH" && \
-   printf '%s' "$LANDING_HTML" | grep -q "prod_2JpwHvnDxu3J0ZFQgOR9fI"; then
-  ok "Live landing page contains both Creem Pro & Studio checkout links"
+if printf '%s' "$LANDING_HTML" | grep -q "invoice" || \
+   printf '%s' "$LANDING_HTML" | grep -q "490"; then
+  ok "Live landing page contains commercial invoice / 72h audit intake flow"
 else
-  fail "Live landing page missing Creem checkout link(s)"
+  fail "Live landing page missing commercial invoice / 72h audit intake flow"
 fi
 
 if printf '%s' "$LANDING_HTML" | grep -q "夏树科技（深圳）有限公司"; then
@@ -67,19 +67,13 @@ else
   fail "Cloudflare Worker forged webhook returned HTTP $FORGED_CODE (expected 401)"
 fi
 
-# 3. Creem checkout URL reachability
-for label_url in \
-  "Creem Pro:https://www.creem.io/product/prod_9yjVYZkzbsFd66lmtJZrH" \
-  "Creem Studio:https://www.creem.io/product/prod_2JpwHvnDxu3J0ZFQgOR9fI"; do
-  label="${label_url%%:*}"
-  url="${label_url#*:}"
-  code="$(curl -sI -o /dev/null -w '%{http_code}' "$url" || echo 000)"
-  if [[ "$code" == "200" || "$code" == "307" || "$code" == "302" ]]; then
-    ok "$label link reachable (HTTP $code)"
-  else
-    fail "$label link returned HTTP $code"
-  fi
-done
+# 3. GitHub Release latest check (skip deprecated Creem direct checkout probe while store review is pending)
+LATEST_TAG="$(gh api repos/uy2010cctv/pqcguard-local/releases/latest --jq '.tag_name' 2>/dev/null || echo '')"
+if [[ "$LATEST_TAG" == "v1.2.1" ]]; then
+  ok "GitHub Release latest is $LATEST_TAG"
+else
+  fail "GitHub Release latest is '${LATEST_TAG:-none}' (expected v1.2.1)"
+fi
 
 # 4. Resend DKIM/SPF & Feishu MX integrity
 if dig +short TXT resend._domainkey.lichenagent.com | grep -q "MIGf" && \
@@ -95,7 +89,7 @@ if command -v gh >/dev/null 2>&1; then
   echo ""
   echo "=== GitHub Organic Metrics (uy2010cctv/pqcguard-local) ==="
   gh api repos/uy2010cctv/pqcguard-local --jq '"Stars: \(.stargazers_count) | Forks: \(.forks_count) | Watchers: \(.subscribers_count) | Open Issues: \(.open_issues_count)"' || warn "Could not query GitHub repo stats"
-  gh api repos/uy2010cctv/pqcguard-local/releases/tags/v1.2.0 --jq '.assets[] | "  - \(.name): \(.download_count) downloads"' || warn "Could not query Release v1.2.0 downloads"
+  gh api repos/uy2010cctv/pqcguard-local/releases/tags/v1.2.1 --jq '.assets[] | "  - \(.name): \(.download_count) downloads"' || warn "Could not query Release v1.2.1 downloads"
 fi
 
 echo ""

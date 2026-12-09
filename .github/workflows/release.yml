@@ -33,10 +33,12 @@ jobs:
           cd web/worker && npm test
       - uses: actions/upload-artifact@v4
         with:
-          name: extensions-and-web
-          path: |
-            apps/extension/dist/pqcguard-*.zip
-            web/landing/
+          name: browser-extensions
+          path: apps/extension/dist/pqcguard-*.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-landing
+          path: web/landing/
 
   build-cli:
     needs: verify-core-and-worker
@@ -107,10 +109,19 @@ jobs:
             echo "Building unsigned macOS DMG (add APPLE_* repository secrets to enable Team TJ5667NFTF notarization)."
           fi
           cd apps/desktop && npx tauri build --target aarch64-apple-darwin
+      - name: Stage macOS DMG with normalized filename
+        shell: bash
+        run: |
+          mkdir -p dist-dmg
+          VER="$(python3 -c 'import json; print(json.load(open("apps/desktop/src-tauri/tauri.conf.json"))["version"])')"
+          SRC="$(find apps/desktop/src-tauri/target/aarch64-apple-darwin/release/bundle/dmg -maxdepth 1 -name '*.dmg' | head -n 1)"
+          test -n "$SRC"
+          cp "$SRC" "dist-dmg/pqcguard-local-${VER}-macos-arm64.dmg"
+          ls -lh dist-dmg/
       - uses: actions/upload-artifact@v4
         with:
           name: macos-desktop-dmg
-          path: apps/desktop/src-tauri/target/aarch64-apple-darwin/release/bundle/dmg/*.dmg
+          path: dist-dmg/*.dmg
 
   publish-checksums:
     needs: [build-cli, build-macos-desktop]
@@ -118,14 +129,35 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
+          pattern: cli-*
           path: release-artifacts
           merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: browser-extensions
+          path: release-artifacts
+      - uses: actions/download-artifact@v4
+        with:
+          name: macos-desktop-dmg
+          path: release-artifacts
       - name: Generate SHA256SUMS.txt
+        shell: bash
         run: |
           cd release-artifacts
-          find . -type f ! -name 'SHA256SUMS.txt' | sort | sed 's|^\./||' | xargs sha256sum > SHA256SUMS.txt
+          find . -maxdepth 1 -type f ! -name 'SHA256SUMS.txt' -print0 \
+            | sort -z \
+            | sed -z 's|^\./||' \
+            | xargs -0 sha256sum > SHA256SUMS.txt
           cat SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
           name: release-sha256sums
           path: release-artifacts/SHA256SUMS.txt
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "PQCGuard Local ${{ github.ref_name }} — Pure-Local Offline Post-Quantum Auditor"
+          generate_release_notes: true
+          make_latest: true
+          files: release-artifacts/*
